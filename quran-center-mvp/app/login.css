@@ -32,7 +32,7 @@
 
 /* ---------- Brand area ---------- */
 .login-head {
-  --gap: clamp(36px, 8vh, 72px);
+  --gap: 60px;
   flex: none;
   display: grid;
   place-items: center;
@@ -307,25 +307,6 @@
   25% { transform: translateX(-5px); }
   50% { transform: translateX(4px); }
   75% { transform: translateX(-2px); }
-}
-
-@media (min-width: 431px) {
-  .login-phone { min-height: min(844px, calc(100dvh - 84px)); }
-}
-
-@media (max-height: 760px) {
-  .login-phone { --sheet: 26px; }
-  .login-head { --gap: clamp(20px, 4.5vh, 34px); padding-inline: 40px; }
-  .login-mark { left: -10px; top: calc(50% + 6px); width: 120px; }
-  .login-panel { padding: 24px 20px calc(14px + env(safe-area-inset-bottom)); }
-  #login-form { padding: 16px; border-radius: 18px; }
-  .login-panel .field { gap: 6px; margin-bottom: 12px; }
-  .login-panel .field input { height: 48px; padding-right: 52px; border-radius: 15px; }
-  .login-icon { right: 7px; width: 34px; height: 34px; border-radius: 10px; }
-  .login-btn { margin-top: 4px; min-height: 50px; border-radius: 15px; }
-  .login-note { margin-top: 16px; padding: 8px 10px; border-radius: 15px; }
-  .login-note-icon { width: 30px; height: 30px; }
-  .login-preview { padding-top: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
