@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>الحلقة · المعلم</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="requests.css">
+  <link rel="stylesheet" href="circle.css">
+  <link rel="stylesheet" href="supervisor.css">
+  <style>.ghost-btn[hidden], .day-chip[hidden] { display: none; }</style>
+</head>
+<body>
+  <div class="stage">
+    <p class="stage-note">معاينة صفحة الحلقة للمعلم</p>
+    <div class="phone">
+      <div class="status-bar" aria-hidden="true">
+        <span id="clock">08:40</span>
+        <span>تطبيق الميدان</span>
+      </div>
+
+      <header class="head head-compact">
+        <img class="head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+        <div class="head-top">
+          <img class="logo" src="../assets/office-logo-transparent.png" alt="إدارة شؤون القرآن الكريم والسنة النبوية">
+        </div>
+        <div class="hello">
+          <div>
+            <p id="hello-name"></p>
+            <h1>الحلقة</h1>
+          </div>
+          <span class="role-chip">معلم</span>
+        </div>
+      </header>
+
+      <main class="main" id="home-view">
+        <section class="card circle-card">
+          <div class="card-kicker">
+            <span id="circle-name"></span>
+            <span class="day-chip" id="circle-center"></span>
+          </div>
+          <p class="place" id="circle-place"></p>
+          <div class="count-box">
+            <span>طلاب الحلقة</span>
+            <strong id="student-count">16</strong>
+            <em id="capacity-line">السعة 18</em>
+          </div>
+          <div class="count-actions">
+            <button type="button" class="ghost-btn" id="edit-btn">تعديل العدد</button>
+          </div>
+          <form class="edit-count" id="edit-form" hidden novalidate>
+            <label class="field">
+              <span>العدد الصحيح</span>
+              <input id="edit-count" type="number" min="0" inputmode="numeric">
+            </label>
+            <p class="action-error" id="count-error" hidden></p>
+            <button type="submit" class="action-btn">حفظ العدد</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>جدول الحلقة</h2>
+          <p class="form-lead">المكتب يحدد أيام الحلقة وأوقاتها.</p>
+          <div class="detail-list" id="schedule-list"></div>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="صفحات المعلم">
+        <button type="button" class="tab" data-tab="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.8 12 4.8l7.5 6V19a1.2 1.2 0 0 1-1.2 1.2h-4.1v-5.1H9.8v5.1H5.7A1.2 1.2 0 0 1 4.5 19v-8.2Z"/></svg>
+          <span>الرئيسية</span>
+        </button>
+        <button type="button" class="tab" data-tab="requests">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8h10A1.7 1.7 0 0 1 18.7 6.5v12.2L16 16.8H7A1.7 1.7 0 0 1 5.3 15.1V6.5A1.7 1.7 0 0 1 7 4.8Z"/><path d="M8.4 9h7.2M8.4 12.2h5.2"/></svg>
+          <span>الطلبات</span>
+        </button>
+        <button type="button" class="tab is-active" data-tab="circle" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2"/><path d="M12 8.2v4.1l2.6 1.6"/></svg>
+          <span>الحلقة</span>
+        </button>
+        <button type="button" class="tab" data-tab="account">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.1"/><path d="M5.8 18.6c.8-3 3.1-4.6 6.2-4.6s5.4 1.6 6.2 4.6"/></svg>
+          <span>حسابي</span>
+        </button>
+      </nav>
+
+      <div class="toast" id="toast" hidden role="status"></div>
+    </div>
+  </div>
+
+  <script src="../js/mvp-data.js"></script>
+  <script src="session.js"></script>
+  <script src="circle.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>تقييم الحلقة · الميدان</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="requests.css">
+  <link rel="stylesheet" href="circle.css">
+  <link rel="stylesheet" href="supervisor.css">
+</head>
+<body>
+  <div class="stage">
+    <p class="stage-note">معاينة تقييم الحلقة والزيارة</p>
+    <div class="phone">
+      <div class="status-bar" aria-hidden="true">
+        <span id="clock">08:40</span>
+        <span>تطبيق الميدان</span>
+      </div>
+      <header class="head head-compact">
+        <img class="head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+        <div class="head-top">
+          <img class="logo" src="../assets/office-logo-transparent.png" alt="إدارة شؤون القرآن الكريم والسنة النبوية">
+        </div>
+        <div class="hello">
+          <div>
+            <p id="hello-name">أحمد سالم</p>
+            <h1>تقييم الحلقة</h1>
+          </div>
+          <span class="role-chip" id="role-chip">مشرف</span>
+        </div>
+      </header>
+      <main class="main">
+        <button type="button" class="back-btn back-icon" id="visit-back" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
+        </button>
+        <p class="step-label" id="step-label">الخطوة 1 من 4</p>
+        <section class="card visit-step" id="step-1">
+          <h2>الحلقة</h2>
+          <label class="field"><span>المركز</span><select id="v-center"></select></label>
+          <label class="field"><span>الحلقة</span><select id="v-circle"></select></label>
+          <label class="field"><span>عدد الحاضرين</span><input id="v-count" type="number" min="0" value="0"></label>
+          <label class="field"><span>ملاحظات</span><textarea id="v-notes" maxlength="280"></textarea></label>
+        </section>
+        <section class="card visit-step" id="step-2" hidden>
+          <h2>تقييم الحلقة</h2>
+          <p class="place">هذا التقييم لهذه الحلقة وحدها.</p>
+          <div id="circle-scores"></div>
+        </section>
+        <section class="card visit-step" id="step-3" hidden>
+          <h2>المراجعة الإشرافية</h2>
+          <label class="field"><span>الالتزام</span><select id="r-compliance"><option>ملتزم</option><option>يحتاج متابعة</option></select></label>
+          <label class="field"><span>الانضباط</span><select id="r-disciplinary"><option>منضبط</option><option>يحتاج متابعة</option></select></label>
+          <label class="field"><span>المتابعة</span><textarea id="r-commitment" maxlength="280"></textarea></label>
+          <label class="field"><span>الإجراء المطلوب</span><textarea id="r-action" maxlength="280"></textarea></label>
+        </section>
+        <section class="card visit-step" id="step-4" hidden>
+          <h2>مراجعة قبل الإرسال</h2>
+          <div class="detail-list" id="review-list"></div>
+        </section>
+        <p class="action-error" id="visit-error" hidden></p>
+        <button type="button" class="action-btn" id="visit-next">التالي</button>
+      </main>
+    </div>
+  </div>
+  <script src="../js/mvp-data.js"></script>
+  <script src="session.js"></script>
+  <script src="supervisor-data.js"></script>
+  <script src="supervisor-visit.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

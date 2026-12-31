@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var hash = location.hash || "";
+      var prefix = "#od-preview-sync=";
+      if (hash.indexOf(prefix) !== 0) return;
+      try {
+        var payload = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+        Object.keys(payload).forEach(function (key) {
+          if (key.indexOf("mvp-") === 0 && payload[key] != null) {
+            localStorage.setItem(key, payload[key]);
+          }
+        });
+      } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة المتابعة</title>
+  <style>
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("../assets/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("../assets/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("../assets/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("../assets/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("../assets/fonts/ibm-plex-sans-arabic-latin-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+2000-206F;
+    }
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("../assets/fonts/ibm-plex-sans-arabic-latin-600.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+2000-206F;
+    }
+    @font-face {
+      font-family: "IBM Plex Sans Arabic";
+      src: url("../assets/fonts/ibm-plex-sans-arabic-latin-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+2000-206F;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #F4F6F8;
+      color: #080F16;
+      color-scheme: light;
+      overflow: hidden;
+    }
+    .od-preview-bar, .od-notify { display: none !important; }
+  </style>
+</head>
+<body>
+<div id="office-dash" dir="rtl" lang="ar">
+  <header class="od-sitehead">
+    <img class="od-head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+    <div class="od-brandmark">
+      <img class="od-logo" src="../assets/office-logo-transparent.png" alt="الهيئة العامة للأوقاف والشؤون الإسلامية — إدارة شؤون القرآن الكريم والسنة النبوية">
+    </div>
+    <div class="od-sitehead-meta">
+      <div class="od-identity">
+        <span class="od-avatar" data-role-text="admin" aria-hidden="true">أ</span>
+        <span class="od-avatar" data-role-text="office" hidden aria-hidden="true">س</span>
+        <div class="od-identity-text">
+          <strong class="od-user" data-role-text="admin" title="أحمد المبروك">أحمد المبروك</strong>
+          <strong class="od-user" data-role-text="office" hidden title="سارة الفيتوري">سارة الفيتوري</strong>
+          <span class="od-role" data-role-text="admin">مدير النظام</span>
+          <span class="od-role" data-role-text="office" hidden>مدير المكتب</span>
+        </div>
+      </div>
+      <div class="od-scope">
+        <span data-role-text="admin">كل الفروع</span>
+        <span data-role-text="office" hidden>فرع طرابلس</span>
+      </div>
+      <button type="button" class="od-notify" id="od-bell" aria-label="الإشعارات، 3 غير مقروءة">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.4 9.2a5.6 5.6 0 0 1 11.2 0c0 4.1 1.2 5.4 1.2 5.4H5.2s1.2-1.3 1.2-5.4Z"></path>
+          <path d="M10 18.2a2 2 0 0 0 4 0"></path>
+        </svg>
+        <span class="od-notify-count" id="od-notify-count">3</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="od-preview-bar">
+    <div class="od-preview-group">
+      <span>معاينة حسب الصلاحية</span>
+      <div class="od-role-switch" role="radiogroup" aria-label="اختيار صلاحية العرض">
+        <label><input type="radio" name="od-role" value="admin" checked> مدير النظام</label>
+        <label><input type="radio" name="od-role" value="office"> مدير المكتب</label>
+      </div>
+    </div>
+    <div class="od-preview-group">
+      <label for="od-demo-state">حالة المعاينة</label>
+      <select id="od-demo-state">
+        <option value="ready">جاهز</option>
+        <option value="loading">تحميل</option>
+        <option value="empty">لا توجد بيانات</option>
+        <option value="error">خطأ</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="od-shell">
+    <aside class="od-sidebar" aria-label="القائمة الجانبية">
+      <div class="od-brand">
+        <strong data-role-text="admin">إدارة النظام</strong>
+        <strong data-role-text="office" hidden>موقع المكتب</strong>
+        <span data-role-text="admin">كل الفروع</span>
+        <span data-role-text="office" hidden>فرع طرابلس</span>
+      </div>
+      <nav>
+        <p class="od-nav-group">الرئيسية</p>
+        <button type="button" class="od-nav-item is-active" data-nav="dashboard">لوحة المتابعة</button>
+
+        <div data-role-block="admin">
+          <p class="od-nav-group">الإدارة العليا</p>
+        </div>
+
+        <p class="od-nav-group">الهيكل</p>
+        <button type="button" class="od-nav-item" data-nav="centers">المراكز</button>
+        <button type="button" class="od-nav-item" data-nav="circles">الحلقات</button>
+
+        <p class="od-nav-group">الكادر</p>
+        <button type="button" class="od-nav-item" data-nav="users">المستخدمون</button>
+        <button type="button" class="od-nav-item" data-nav="supervisors">المشرفون</button>
+
+        <p class="od-nav-group">الدوام والاعتماد</p>
+        <button type="button" class="od-nav-item" data-nav="attendance">الحضور</button>
+        <button type="button" class="od-nav-item" data-nav="requests">طلبات الإجازة</button>
+
+        <p class="od-nav-group">الميدان</p>
+        <button type="button" class="od-nav-item" data-nav="visits">الزيارات</button>
+        <p class="od-nav-group">الحساب</p>
+        <button type="button" class="od-nav-item" data-mvp-logout>تسجيل الخروج</button>
+      </nav>
+    </aside>
+
+    <div class="od-main" id="od-main">
+
+      <header class="od-topbar">
+        <div>
+          <p class="od-kicker" data-role-text="admin">متابعة عامة لكل الفروع</p>
+          <p class="od-kicker" data-role-text="office" hidden>عمل يومي داخل فرع طرابلس</p>
+          <h1>لوحة المتابعة</h1>
+          <p class="od-lead" data-role-text="admin">مدير النظام يتابع ويحيل، ولا يعتمد الطلبات اليومية.</p>
+          <p class="od-lead" data-role-text="office" hidden>تابع حضور المعلمين وطلبات الإجازة وزيارات المشرفين.</p>
+        </div>
+      </header>
+
+      <section class="od-filters" aria-label="البحث والفلاتر">
+        <label>
+          بحث
+          <input id="od-search" type="search" placeholder="اسم أو مركز">
+        </label>
+        <label>
+          الفترة
+          <select id="od-period">
+            <option value="all">كل الفترات</option>
+            <option value="today">اليوم</option>
+            <option value="week">هذا الأسبوع</option>
+            <option value="month">هذا الشهر</option>
+          </select>
+        </label>
+        <label data-role-block="admin">
+          الفرع
+          <select id="od-branch">
+            <option value="all">كل الفروع</option>
+            <option value="طرابلس">طرابلس</option>
+            <option value="بنغازي">بنغازي</option>
+            <option value="مصراتة">مصراتة</option>
+            <option value="الزاوية">الزاوية</option>
+          </select>
+        </label>
+        <label data-role-block="office" hidden>
+          المركز
+          <select id="od-center">
+            <option value="all">كل المراكز</option>
+            <option value="مركز النور">مركز النور</option>
+            <option value="مركز اليقين">مركز اليقين</option>
+            <option value="مركز الفتح">مركز الفتح</option>
+            <option value="مركز تاجوراء">مركز تاجوراء</option>
+          </select>
+        </label>
+        <label>
+          الحالة
+          <select id="od-status">
+            <option value="all">كل الحالات</option>
+            <option value="معلق">معلّق</option>
+            <option value="نشط">حاضر الآن</option>
+            <option value="مكتمل">مكتمل</option>
+          </select>
+        </label>
+        <button type="button" class="od-btn" id="od-clear-filters">إزالة الفلاتر</button>
+      </section>
+      <p class="od-filter-note" id="od-filter-note">لا توجد فلاتر مطبّقة.</p>
+
+      <div id="od-state" class="od-state" hidden></div>
+
+      <div id="od-ready">
+        <section class="od-alerts" id="od-alerts" aria-label="التنبيهات"></section>
+
+        <section class="od-census" id="od-census" aria-label="الأعداد الأساسية"></section>
+
+        <section class="od-stats" id="od-stats" aria-label="بطاقات المتابعة"></section>
+
+        <section class="od-detail" id="od-detail" hidden aria-live="polite">
+          <div class="od-detail-head">
+            <div>
+              <p class="od-kicker" id="od-detail-kicker">وجهة مفلترة</p>
+              <h2 id="od-detail-title">التفاصيل</h2>
+            </div>
+            <button type="button" class="od-btn" id="od-detail-close">إغلاق</button>
+          </div>
+          <p class="od-detail-note" id="od-detail-note"></p>
+          <div id="od-detail-body"></div>
+        </section>
+
+        <div class="od-panels" id="od-panels"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="od-toast" id="od-toast" hidden role="status"></div>
+</div>
+
+<style>
+  #office-dash {
+    --od-dark: #080F16;
+    --od-accent: #106B88;
+    --od-bg: #F4F6F8;
+    --od-surface: #FFFFFF;
+    --od-ink: #080F16;
+    --od-muted: #5C6770;
+    --od-line: #E2E7EB;
+    --od-side-muted: #C5CED4;
+    color: var(--od-ink);
+    background: var(--od-bg);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    direction: rtl;
+  }
+  #office-dash [hidden] { display: none !important; }
+  #office-dash .od-sitehead {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 28px;
+    min-height: 158px;
+    padding: 8px 24px;
+    overflow: hidden;
+    background-color: var(--od-dark);
+    background-image: url("../assets/office-pattern.png?v=44");
+    background-repeat: repeat-x;
+    background-size: auto 100%;
+    background-position: left center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  #office-dash .od-sitehead::before {
+    content: "";
+    position: absolute;
+    inset: -20% -10%;
+    background:
+      radial-gradient(ellipse 38% 90% at 20% 50%, rgba(16, 107, 136, 0.34), transparent 68%),
+      radial-gradient(ellipse 32% 80% at 76% 42%, rgba(255, 255, 255, 0.06), transparent 70%);
+    animation: od-head-drift 18s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  #office-dash .od-head-mark {
+    position: absolute;
+    left: calc(50% - 36px);
+    top: 50%;
+    z-index: 1;
+    height: 112px;
+    width: auto;
+    transform: translate(-50%, -50%);
+    opacity: 0.2;
+    pointer-events: none;
+  }
+  #office-dash .od-brandmark,
+  #office-dash .od-sitehead-meta {
+    position: relative;
+    z-index: 2;
+  }
+  #office-dash .od-brandmark {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    padding-inline-start: 4px;
+  }
+  #office-dash .od-logo {
+    display: block;
+    height: 142px;
+    width: auto;
+    max-width: min(760px, 68vw);
+    object-fit: contain;
+    object-position: right center;
+  }
+  #office-dash .od-sitehead-meta {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: nowrap;
+    color: #FFFFFF;
+    margin-inline-start: auto;
+  }
+  #office-dash .od-identity {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    max-width: min(240px, 28vw);
+    padding: 0;
+    background: transparent;
+  }
+  #office-dash .od-scope {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding-inline: 14px;
+    border-inline-start: 1px solid rgba(255,255,255,0.16);
+    color: #E7EEF2;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  #office-dash .od-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--od-accent);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  #office-dash .od-identity-text {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  #office-dash .od-user,
+  #office-dash .od-role {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+  }
+  #office-dash .od-user {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  #office-dash .od-role {
+    color: #C5CED4;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  #office-dash .od-notify {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 50%;
+    background: transparent;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  #office-dash .od-notify svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #office-dash .od-notify:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.28); }
+  #office-dash .od-notify:focus-visible,
+  #office-dash .od-nav-item:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+  #office-dash .od-notify-count {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    left: auto;
+    display: grid;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--od-accent);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  #office-dash .od-preview-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    background: var(--od-surface);
+    border-bottom: 1px solid var(--od-line);
+    color: var(--od-muted);
+    font-size: 13px; min-height: 59px; box-sizing: border-box;
+  }
+  #office-dash .od-preview-group,
+  #office-dash .od-role-switch {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  #office-dash .od-role-switch label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    border: 1px solid var(--od-line);
+    border-radius: 6px;
+    background: var(--od-bg);
+    color: var(--od-ink);
+    cursor: pointer; white-space: nowrap;
+  }
+  #office-dash .od-shell {
+    display: grid;
+    grid-template-columns: 228px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    direction: rtl;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #office-dash .od-sidebar {
+    background-color: var(--od-dark);
+    background-image:
+      radial-gradient(ellipse 90% 42% at 50% 16%, rgba(16, 107, 136, 0.34), transparent 68%),
+      radial-gradient(ellipse 80% 38% at 42% 82%, rgba(255, 255, 255, 0.06), transparent 70%);
+    background-repeat: no-repeat;
+    background-size: 170% 100%, 160% 100%;
+    animation: od-side-drift 18s ease-in-out infinite alternate;
+    color: #FFFFFF;
+    padding: 16px 12px 22px;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.22) transparent;
+  }
+  #office-dash .od-sidebar::-webkit-scrollbar { width: 8px; }
+  #office-dash .od-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.22);
+    border-radius: 8px;
+  }
+  #office-dash .od-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 8px;
+    padding: 2px 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  #office-dash .od-brand strong { font-size: 15px; font-weight: 600; }
+  #office-dash .od-brand span {
+    color: var(--od-side-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  #office-dash .od-nav-group {
+    margin: 16px 10px 6px;
+    color: #9AABBB;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  #office-dash .od-nav-item {
+    display: block;
+    width: 100%;
+    text-align: right;
+    border: 0;
+    background: transparent;
+    color: #E7EEF2;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  #office-dash .od-nav-item.is-active {
+    background: var(--od-accent);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  #office-dash .od-nav-item:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+  #office-dash .od-nav-item.is-active:hover { background: var(--od-accent); }
+  #office-dash .od-nav-item:active { background: #0E5F78; }
+  #office-dash .od-main {
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    text-align: right;
+  }
+  #office-dash .od-demo-banner {
+    margin: 0;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--od-line);
+    border-radius: 8px;
+    color: var(--od-ink);
+    font-size: 13px;
+  }
+  #office-dash .od-topbar,
+  #office-dash .od-filters,
+  #office-dash .od-alert,
+  #office-dash .od-stat,
+  #office-dash .od-panel,
+  #office-dash .od-detail,
+  #office-dash .od-state {
+    background: var(--od-surface);
+    border: 1px solid var(--od-line);
+    border-radius: 8px;
+  }
+  #office-dash .od-topbar { padding: 14px 16px; }
+  #office-dash .od-kicker,
+  #office-dash .od-lead,
+  #office-dash .od-filter-note,
+  #office-dash .od-detail-note,
+  #office-dash .od-panel-head span,
+  #office-dash .od-stat span,
+  #office-dash .od-alert span {
+    color: var(--od-muted);
+    font-size: 13px;
+    margin: 0;
+  }
+  #office-dash h1, #office-dash h2 { margin: 4px 0 0; color: var(--od-ink); }
+  #office-dash h1 { font-size: 28px; font-weight: 700; line-height: 1.3; }
+  #office-dash h2 { font-size: 18px; font-weight: 600; }
+  #office-dash .od-lead { margin-top: 6px; }
+  #office-dash .od-filters {
+    display: grid;
+    grid-template-columns: minmax(160px, 1.4fr) repeat(3, minmax(120px, 1fr)) auto;
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+  }
+  #office-dash .od-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  #office-dash input,
+  #office-dash select,
+  #office-dash textarea {
+    font: inherit;
+    color: var(--od-ink);
+    background: #FFFFFF;
+    border: 1px solid #C9D2D8;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  #office-dash input:focus,
+  #office-dash select:focus,
+  #office-dash button:focus-visible {
+    outline: 2px solid var(--od-accent);
+    outline-offset: 1px;
+  }
+  #office-dash .od-filter-note { padding: 0 4px; }
+  #office-dash #od-ready {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  #office-dash .od-alerts,
+  #office-dash .od-stats,
+  #office-dash .od-panels { display: grid; gap: 12px; }
+  #office-dash .od-census {
+    background: var(--od-surface);
+    border: 1px solid var(--od-line);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  #office-dash .od-census-head {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  #office-dash .od-census-head h2 { margin: 0; font-size: 16px; }
+  #office-dash .od-census-head span { color: var(--od-muted); font-size: 12px; }
+  #office-dash .od-census-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #office-dash .od-census .od-stat { background: #F7F9FA; }
+  #office-dash .od-split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--od-line);
+  }
+  #office-dash .od-split span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+    color: var(--od-muted);
+    font-size: 12px;
+  }
+  #office-dash .od-split b {
+    color: var(--od-dark);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  #office-dash .od-stats {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+  }
+  #office-dash .od-panels { grid-template-columns: 1fr; gap: 18px; }
+  #office-dash .od-alert,
+  #office-dash .od-panel,
+  #office-dash .od-detail,
+  #office-dash .od-state { padding: 14px; }
+  #office-dash .od-alert {
+    display: grid;
+    gap: 10px;
+  }
+  #office-dash .od-alert-warn { background: #F7F9FA; }
+  #office-dash .od-alert strong { font-size: 15px; font-weight: 600; }
+  #office-dash .od-alert-actions,
+  #office-dash .od-actions,
+  #office-dash .od-row-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
+  #office-dash .od-stat {
+    display: block;
+    width: 100%;
+    text-align: right;
+    padding: 14px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  }
+  #office-dash .od-stat:hover { background: #F7FBFC; border-color: var(--od-accent); }
+  #office-dash .od-stat:active { transform: translateY(1px); }
+  #office-dash .od-stat strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--od-dark);
+  }
+  #office-dash .od-stat em {
+    display: block;
+    margin-top: 6px;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--od-accent);
+    font-weight: 500;
+  }
+  #office-dash .od-btn {
+    border: 1px solid var(--od-line);
+    background: var(--od-surface);
+    color: var(--od-ink);
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+  #office-dash .od-btn:hover { border-color: var(--od-accent); color: var(--od-accent); }
+  #office-dash .od-btn:active { background: #F4F6F8; }
+  #office-dash .od-btn-primary {
+    background: var(--od-accent);
+    color: #FFFFFF;
+    border-color: var(--od-accent);
+  }
+  #office-dash .od-btn-primary:hover { background: #0E5F78; border-color: #0E5F78; color: #FFFFFF; }
+  #office-dash .od-panel { min-width: 0; overflow-x: auto; }
+  #office-dash .od-panel-head,
+  #office-dash .od-detail-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  #office-dash table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #office-dash th, #office-dash td {
+    text-align: right;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--od-line);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  #office-dash td:last-child,
+  #office-dash th:last-child { width: 1%; }
+  #office-dash th { color: var(--od-muted); font-weight: 600; background: var(--od-bg); }
+  #office-dash .od-state { text-align: center; padding: 28px 16px; }
+  #office-dash .od-state strong { display: block; font-size: 18px; margin-bottom: 6px; }
+  #office-dash .od-spinner {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 10px;
+    border: 3px solid #D5DEE3;
+    border-top-color: var(--od-accent);
+    border-radius: 50%;
+    animation: od-spin 700ms linear infinite;
+  }
+  #office-dash .od-toast {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 30;
+    max-width: min(420px, calc(100vw - 36px));
+    background: var(--od-dark);
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(8, 15, 22, 0.18);
+  }
+  #office-dash .od-confirm {
+    margin-top: 10px;
+    padding: 10px;
+    background: var(--od-bg);
+    border-radius: 6px;
+  }
+  #office-dash .od-confirm label {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0;
+    font-weight: 600;
+  }
+  #office-dash .od-confirm select {
+    width: min(280px, 100%);
+    border: 1px solid var(--od-line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: inherit;
+    background: #FFFFFF;
+  }
+  #office-dash .od-review { display: grid; gap: 14px; }
+  #office-dash .od-review dl {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 10px 14px;
+    margin: 0;
+  }
+  #office-dash .od-review dt { color: var(--od-muted); }
+  #office-dash .od-review dd { margin: 0; }
+  #office-dash .od-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  @keyframes od-spin { to { transform: rotate(360deg); } }
+  @keyframes od-head-drift {
+    from { transform: translateX(3%); }
+    to { transform: translateX(-3%); }
+  }
+  @keyframes od-side-drift {
+    from { background-position: 72% 0%, 18% 100%; }
+    to { background-position: 28% 0%, 72% 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #office-dash .od-stat,
+    #office-dash .od-btn,
+    #office-dash .od-nav-item { transition: none; }
+    #office-dash .od-spinner,
+    #office-dash .od-sitehead::before,
+    #office-dash .od-sidebar { animation: none; }
+  }
+  @media (max-width: 1100px) {
+    #office-dash .od-shell { grid-template-columns: 188px minmax(0, 1fr); }
+    #office-dash .od-sitehead { min-height: 116px; padding: 8px 16px; gap: 12px; background-size: auto 100%; }
+    #office-dash .od-logo { height: 96px; max-width: min(340px, 42vw); }
+    #office-dash .od-head-mark { left: calc(50% - 18px); height: 84px; }
+    #office-dash .od-identity { max-width: min(180px, 36vw); }
+    #office-dash .od-scope { padding-inline: 8px; font-size: 12px; }
+    #office-dash .od-filters { grid-template-columns: 1fr 1fr; }
+    #office-dash .od-census-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #office-dash h1 { font-size: 24px; }
+  }
+  @media (max-width: 720px) {
+    #office-dash .od-scope { display: none; }
+    #office-dash .od-logo { height: 78px; max-width: min(250px, 40vw); }
+    #office-dash .od-sitehead { min-height: 96px; background-size: auto 100%; }
+    #office-dash .od-head-mark { left: 50%; height: 68px; opacity: 0.16; }
+  }
+</style>
+
+<script src="../js/mvp-data.js"></script>
+<script>
+  (function () {
+    var root = document.getElementById("office-dash");
+    var role = "admin";
+    var viewState = "ready";
+    var openTarget = null;
+    var notesTarget = null;
+    var reviewItem = null;
+    var detailStatus = "all";
+    var pendingAction = null;
+    var toastTimer = null;
+
+    var mvpToday = mvp.today();
+    var mvpCircles = mvp.get("circles");
+    var mvpCenters = mvp.get("centers");
+    function who(id) { return (mvp.byId("users", id) || {}).name || "—"; }
+    function periodsOf(date) {
+      date = String(date || "").slice(0, 10);
+      var out = [];
+      if (date === mvpToday) out.push("today");
+      if (date >= mvp.shift(-6) && date <= mvpToday) out.push("week");
+      if (date.slice(0, 7) === mvpToday.slice(0, 7)) out.push("month");
+      return out;
+    }
+    function rec(o) { return Object.assign({ branch: "طرابلس", center: "", status: "نشط", periods: [] }, o); }
+    var records = {
+      assignments: [], schedules: [], guides: [], khatmeen: [], branches: [],
+      requests: mvp.get("requests").map(function (r) {
+        return rec({ id: r.id, title: "طلب إجازة", person: who(r.teacherId), center: r.center, status: r.status, periods: periodsOf(r.createdAt), reason: r.description, start: r.start, end: r.end });
+      }),
+      teachers: mvp.teachers().filter(function (u) { return u.status === "نشط"; }).map(function (u) {
+        var c = mvp.circleOf(u);
+        return rec({ id: u.id, title: "معلم", person: u.name, center: c ? c.center : "", gender: u.gender, detail: c ? c.name : "" });
+      }),
+      supervisors: mvp.get("users").filter(function (u) { return u.role === "مشرف" && u.status === "نشط"; }).map(function (u) {
+        var names = mvp.get("supervisor-assignments").filter(function (a) { return a.supervisorId === u.id && a.status === "نشط"; }).map(function (a) { return (mvp.byId("centers", a.centerId) || {}).name; });
+        return rec({ id: u.id, title: "مشرف", person: u.name, center: names[0] || "", centers: names, gender: u.gender });
+      }),
+      circles: mvpCircles.filter(function (c) { return c.status === "نشط"; }).map(function (c) {
+        return rec({ id: c.id, title: c.name, person: c.teacher || c.name, center: c.center, gender: c.gender === "إناث" ? "أنثى" : "ذكر" });
+      }),
+      centers: mvpCenters.filter(function (c) { return c.status === "نشط"; }).map(function (c) {
+        return rec({ id: c.id, title: c.name, person: c.name, center: c.name });
+      }),
+      visits: mvp.get("visits").slice().reverse().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).map(function (v) {
+        var done = v.status === "مستلمة";
+        return rec({ id: v.id, title: "زيارة " + v.circle + " (" + v.date + ")", person: who(v.personId), center: v.center, status: done ? "مكتمل" : "معلق", label: done ? "مستلمة" : "بانتظار الاستلام", periods: periodsOf(v.date) });
+      }),
+      attendance: mvp.get("teacher-attendance").filter(function (a) { return a.date === mvpToday; }).map(function (a) {
+        return rec({ id: a.teacherId + "|" + a.date, title: a.circle + " (" + a.checkIn + (a.checkOut ? " – " + a.checkOut : "") + ")", person: who(a.teacherId), center: a.center, status: a.checkOut ? "مكتمل" : "نشط", label: a.checkOut ? "انصرف" : "حاضر الآن", periods: periodsOf(a.date) });
+      })
+    };
+    $("od-center").innerHTML = '<option value="all">كل المراكز</option>' + mvpCenters.map(function (c) { return '<option value="' + c.name + '">' + c.name + "</option>"; }).join("");
+
+    var destinations = {
+      assignments: { title: "التكليفات بانتظار الحساب", adminNote: "التكليف يصل إلى الفرع دون مركز. المتابعة تفتح صفحة التكليفات.", officeNote: "المتابعة تفتح صفحة التكليفات. هناك يحدد المكتب المركز وينشئ الحساب بعد مراجعة الأوراق." },
+      requests: { title: "الطلبات المعلّقة", adminNote: "عرض عام. افتح التفاصيل للاطلاع، والقرار مسؤولية مدير المكتب.", officeNote: "افتح تفاصيل الطلب للاطلاع على السبب والمدة والملاحظات قبل الموافقة أو الرفض." },
+      schedules: { title: "طلبات الجدول", adminNote: "مدير النظام لا يعتمد الجداول. يمكن فتح التفاصيل للاطلاع.", officeNote: "افتح التفاصيل للاطلاع على الأيام والوقت قبل الموافقة أو الرفض." },
+      circles: { title: "الحلقات", officeNote: "حلقات الفرع." },
+      attendance: { title: "حضور اليوم", officeNote: "المعلمون الذين سجّلوا حضورهم اليوم." },
+      visits: { title: "الزيارات", adminNote: "متابعة عامة للزيارات المسجّلة من الميدان.", officeNote: "زيارات مراكز الفرع." },
+      branches: { title: "الفروع النشطة", adminNote: "عرض الفروع دون اعتماد يومي.", officeNote: "" },
+      centers: { title: "المراكز", adminNote: "مراكز كل الفروع للمتابعة.", officeNote: "مراكز فرع طرابلس للمتابعة." },
+      teachers: { title: "المعلمون", adminNote: "المعلمون النشطون في كل الفروع.", officeNote: "المعلمون النشطون في الفرع." },
+      supervisors: { title: "المشرفون", adminNote: "المشرفون النشطون في كل الفروع.", officeNote: "المشرفون النشطون في الفرع." },
+      guides: { title: "الموجّهون", adminNote: "الموجّهون النشطون في كل الفروع.", officeNote: "الموجّهون النشطون في الفرع." },
+      khatmeen: { title: "الخاتمون", adminNote: "من سجّل المعلم ختمهم، على مستوى الفروع.", officeNote: "من سجّل المعلم ختمهم داخل الفرع." }
+    };
+
+    function $(id) { return document.getElementById(id); }
+
+    function filters() {
+      return {
+        q: $("od-search").value.trim(),
+        period: $("od-period").value,
+        branch: role === "admin" ? $("od-branch").value : "طرابلس",
+        center: role === "office" ? $("od-center").value : "all",
+        status: $("od-status").value
+      };
+    }
+
+    var censusKinds = { circles: true, teachers: true, centers: true, supervisors: true, guides: true, khatmeen: true, branches: true };
+
+    function matches(row, extraStatus, kind) {
+      var f = filters();
+      var census = !!censusKinds[kind];
+      if (role === "office" && row.branch !== "طرابلس") return false;
+      if (f.branch !== "all" && row.branch !== f.branch) return false;
+      if (kind !== "assignments" && f.center !== "all" && row.center !== f.center && (row.centers || []).indexOf(f.center) === -1) return false;
+      if (!census && f.period !== "all" && (row.periods || []).indexOf(f.period) === -1) return false;
+      var status = extraStatus || (census ? "all" : f.status);
+      if (status !== "all" && row.status !== status) return false;
+      if (f.q) {
+        var blob = [row.title, row.person, row.branch, row.center, row.detail || ""].join(" ");
+        if (blob.indexOf(f.q) === -1) return false;
+      }
+      return true;
+    }
+
+    function list(kind, extraStatus) {
+      return records[kind].filter(function (row) { return matches(row, extraStatus, kind); });
+    }
+
+    function count(kind, extraStatus) {
+      return list(kind, extraStatus).length;
+    }
+
+    function showToast(text) {
+      var toast = $("od-toast");
+      toast.hidden = false;
+      toast.textContent = text;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.hidden = true; }, 3200);
+    }
+
+    function setRoleVisibility() {
+      root.querySelectorAll("[data-role-block]").forEach(function (el) {
+        el.hidden = el.getAttribute("data-role-block") !== role;
+      });
+      root.querySelectorAll("[data-role-text]").forEach(function (el) {
+        el.hidden = el.getAttribute("data-role-text") !== role;
+      });
+    }
+
+    function updateFilterNote() {
+      var f = filters();
+      var parts = [];
+      if (f.q) parts.push("بحث: " + f.q);
+      if (f.period !== "all") parts.push("الفترة محددة");
+      if (role === "admin" && f.branch !== "all") parts.push("الفرع: " + f.branch);
+      if (role === "office" && f.center !== "all") parts.push("المركز: " + f.center);
+      if (f.status !== "all") parts.push("الحالة: " + f.status);
+      $("od-filter-note").textContent = parts.length ? "الفلاتر المطبقة: " + parts.join("، ") : "لا توجد فلاتر مطبّقة.";
+    }
+
+    function renderState() {
+      var box = $("od-state");
+      var ready = $("od-ready");
+      if (viewState === "ready") {
+        box.hidden = true;
+        ready.hidden = false;
+        return;
+      }
+      ready.hidden = true;
+      box.hidden = false;
+      if (viewState === "loading") {
+        box.innerHTML = '<div class="od-spinner" aria-hidden="true"></div><strong>جارٍ تحميل لوحة المتابعة</strong><span>جارٍ جلب بيانات اللوحة.</span>';
+      } else if (viewState === "empty") {
+        box.innerHTML = '<strong>لا توجد بيانات مطابقة</strong><span>لا توجد سجلات توافق البحث أو الفلاتر الحالية.</span><div class="od-actions" style="justify-content:center;margin-top:12px"><button type="button" class="od-btn" id="od-empty-clear">إزالة الفلاتر</button></div>';
+        $("od-empty-clear").onclick = clearFilters;
+      } else {
+        box.innerHTML = '<strong>تعذّر عرض اللوحة</strong><span>تعذّر تحميل البيانات. أعد المحاولة.</span><div class="od-actions" style="justify-content:center;margin-top:12px"><button type="button" class="od-btn od-btn-primary" id="od-retry">إعادة المحاولة</button></div>';
+        $("od-retry").onclick = function () {
+          $("od-demo-state").value = "ready";
+          viewState = "loading";
+          renderState();
+          setTimeout(function () {
+            viewState = "ready";
+            render();
+          }, 450);
+        };
+      }
+    }
+
+    function cardButton(key, label, value, hint, status) {
+      var statusAttr = status ? ' data-status="' + status + '"' : "";
+      return '<button type="button" class="od-stat" data-open="' + key + '"' + statusAttr + '><span>' + label + '</span><strong>' + value + '</strong><em>' + hint + '</em></button>';
+    }
+
+    function genderCount(kind, gender) {
+      return list(kind).filter(function (row) { return row.gender === gender; }).length;
+    }
+
+    function censusCard(key, label, hint) {
+      var total = count(key);
+      return '<button type="button" class="od-stat" data-open="' + key + '"><span>' + label + '</span><strong>' + total + '</strong><span class="od-split"><span>الذكور <b>' + genderCount(key, "ذكر") + '</b></span><span>الإناث <b>' + genderCount(key, "أنثى") + '</b></span></span><em>' + hint + '</em></button>';
+    }
+
+    function renderCensus() {
+      var scope = role === "admin" ? "أعداد كل الفروع" : "أعداد فرع طرابلس";
+      var html = '<div class="od-census-head"><h2>' + scope + '</h2><span>أعداد حالية، ولا تعتمد على انتهاء فترة الحلقة.</span></div><div class="od-census-grid">';
+      html += censusCard("teachers", "المعلمون", "فتح قائمة المعلمين");
+      html += cardButton("centers", "المراكز", count("centers"), "فتح قائمة المراكز");
+      html += censusCard("supervisors", "المشرفون", "فتح قائمة المشرفين");
+      html += censusCard("circles", "الحلقات", "فتح قائمة الحلقات");
+      html += "</div>";
+      $("od-census").innerHTML = html;
+    }
+
+    function renderCards() {
+      var html = "";
+      if (role === "admin") {
+        html += cardButton("branches", "الفروع النشطة", count("branches"), "فتح متابعة الفروع");
+        html += cardButton("assignments", "تكليفات بانتظار الحساب", count("assignments", "معلق"), "فتح التكليفات المعلّقة");
+        html += cardButton("requests", "طلبات معلّقة", count("requests", "معلق"), "فتح الطلبات المعلّقة");
+        html += cardButton("visits", "زيارات اليوم", count("visits"), "فتح صفحة الزيارات");
+      } else {
+        html += cardButton("attendance", "حضور اليوم", count("attendance"), "عرض من سجّل حضوره اليوم");
+        html += cardButton("requests", "طلبات إجازة معلّقة", count("requests", "معلق"), "فتح الطلبات المعلّقة");
+        html += cardButton("visits", "زيارات بانتظار الاستلام", count("visits", "معلق"), "فتح صفحة الزيارات");
+      }
+      $("od-stats").innerHTML = html;
+    }
+
+    function renderAlerts() {
+      var html = "";
+      if (role === "admin") {
+        html += alertCard("warn", "تكليفات بانتظار إنشاء الحساب", "العدد الحالي: " + count("assignments", "معلق") + ". المتابعة من هنا، وإنشاء الحساب يتم في المكتب.", "assignments", "عرض التكليفات", false);
+        html += alertCard("", "طلبات معلّقة على مستوى الفروع", "العدد الحالي: " + count("requests", "معلق") + ". القرار اليومي ليس من صلاحية مدير النظام.", "requests", "عرض الطلبات للمتابعة", false);
+      } else {
+        var pend = count("requests", "معلق"), wait = count("visits", "معلق");
+        if (pend) html += '<article class="od-alert od-alert-warn"><strong>طلبات إجازة بانتظار قرار المكتب</strong><span>العدد الحالي: ' + pend + '. افتح الطلب للاطلاع على السبب والمدة قبل القرار.</span><div class="od-alert-actions"><button type="button" class="od-btn od-btn-primary" data-nav="requests">فتح الطلبات</button></div></article>';
+        if (wait) html += '<article class="od-alert"><strong>زيارات إشرافية بانتظار الاستلام</strong><span>العدد الحالي: ' + wait + '. الزيارات سجّلها المشرفون من التطبيق.</span><div class="od-alert-actions"><button type="button" class="od-btn od-btn-primary" data-nav="visits">فتح الزيارات</button></div></article>';
+        $("od-alerts").style.display = html ? "" : "none";
+      }
+      $("od-alerts").innerHTML = html;
+    }
+
+    function showAdminNotes() {
+      var rows = list("assignments", "معلق").filter(function (row) { return row.adminNote; });
+      notesTarget = "assignments";
+      openTarget = null;
+      reviewItem = null;
+      $("od-detail").hidden = false;
+      $("od-detail-kicker").textContent = "ملاحظة مدير النظام";
+      $("od-detail-title").textContent = "ملاحظات التكليف";
+      $("od-detail-note").textContent = "تظهر هذه التفاصيل لأن مدير النظام أرفق ملاحظة. إنشاء الحساب يتم في صفحة التكليفات.";
+      if (!rows.length) {
+        $("od-detail-body").innerHTML = '<div class="od-state"><strong>لا توجد ملاحظة</strong><span>لا توجد ملاحظة من مدير النظام على السجلات الحالية.</span></div>';
+        return;
+      }
+      $("od-detail-body").innerHTML = rows.map(function (row) {
+        return '<article class="od-alert"><strong>' + row.title + " — " + row.person + '</strong><span>' + row.adminNote + '</span><div class="od-alert-actions"><button type="button" class="od-btn od-btn-primary" data-assignment="' + row.id + '">متابعة تكليف</button></div></article>';
+      }).join("");
+      $("od-detail").scrollIntoView({ block: "nearest" });
+    }
+
+    function alertCard(kind, title, text, target, actionLabel, officeAction) {
+      var action = officeAction
+        ? '<button type="button" class="od-btn od-btn-primary" data-open="' + target + '">' + actionLabel + '</button>'
+        : '<button type="button" class="od-btn" data-open="' + target + '">' + actionLabel + '</button>';
+      return '<article class="od-alert' + (kind === "warn" ? " od-alert-warn" : "") + '"><strong>' + title + '</strong><span>' + text + '</span><div class="od-alert-actions"><button type="button" class="od-btn" data-open="' + target + '">فتح التفاصيل</button>' + action + '</div></article>';
+    }
+
+    function table(rows, kind) {
+      if (!rows.length) {
+        return '<div class="od-state"><strong>لا توجد بيانات مطابقة</strong><span>لا توجد سجلات توافق الفلاتر الحالية.</span></div>';
+      }
+      var showDetail = !!censusKinds[kind];
+      var body = rows.map(function (row) {
+        var detailCell = showDetail ? "<td>" + (row.detail || "—") + "</td>" : "";
+        var centerText = kind === "assignments" ? (row.center || "لم يحدد بعد") : row.center;
+        return "<tr><td>" + row.title + "</td><td>" + row.person + "</td><td>" + row.branch + "</td><td>" + centerText + "</td><td>" + (row.label || row.status) + "</td>" + detailCell + "<td>" + actionCell(row, kind) + "</td></tr>";
+      }).join("");
+      var detailHead = showDetail ? "<th>البيان</th>" : "";
+      return '<table><thead><tr><th>البند</th><th>الاسم</th><th>الفرع</th><th>المركز</th><th>الحالة</th>' + detailHead + "<th>الإجراء</th></tr></thead><tbody>" + body + "</tbody></table>";
+    }
+
+    function actionCell(row, kind) {
+      if (kind === "visits") return '<button type="button" class="od-btn" data-follow="' + row.id + '">فتح الزيارة</button>';
+      if (kind === "attendance") return '<button type="button" class="od-btn" data-att="' + row.id + '">فتح اليوم</button>';
+      if (kind === "khatmeen") {
+        return '<button type="button" class="od-btn" data-follow="' + row.id + '">فتح السجل</button>';
+      }
+      if (role === "admin") {
+        if (kind === "requests" || kind === "schedules") {
+          return '<button type="button" class="od-btn" data-review="' + row.id + '" data-kind="' + kind + '">متابعة طلب</button>';
+        }
+        if (kind === "assignments") {
+          return '<button type="button" class="od-btn" data-assignment="' + row.id + '">متابعة تكليف</button>';
+        }
+        return '<button type="button" class="od-btn" data-follow="' + row.id + '">متابعة</button>';
+      }
+      if (row.status !== "معلق") {
+        return '<span>' + row.status + '</span>';
+      }
+      if (kind === "assignments") {
+        return '<button type="button" class="od-btn" data-assignment="' + row.id + '">متابعة تكليف</button>';
+      }
+      if (kind === "requests" || kind === "schedules") {
+        return '<button type="button" class="od-btn" data-review="' + row.id + '" data-kind="' + kind + '">متابعة طلب</button>';
+      }
+      return '<button type="button" class="od-btn" data-follow="' + row.id + '">عرض</button>';
+    }
+
+    function renderPanels() {
+      var html = "";
+      if (role === "admin") {
+        html += '<section class="od-panel"><div class="od-panel-head"><h2>متابعة الفروع</h2><span>عرض عام بلا اعتماد</span></div>' + table(list("branches"), "branches") + "</section>";
+        html += '<section class="od-panel"><div class="od-panel-head"><h2>الخاتمون</h2><span>كل الفروع</span></div>' + table(list("khatmeen"), "khatmeen") + "</section>";
+      } else {
+        html += '<section class="od-panel"><div class="od-panel-head"><h2>طلبات الإجازة المعلّقة</h2><span>المتابعة تفتح صفحة الطلب</span></div>' + table(list("requests", "معلق"), "requests") + "</section>";
+        html += '<section class="od-panel"><div class="od-panel-head"><h2>آخر الزيارات الإشرافية</h2><span>فرع طرابلس</span></div>' + table(list("visits").slice(0, 6), "visits") + "</section>";
+      }
+      $("od-panels").innerHTML = html;
+    }
+
+    function openDestination(key) {
+      openTarget = key;
+      pendingAction = null;
+      var dest = destinations[key];
+      var extra = detailStatus;
+      $("od-detail").hidden = false;
+      $("od-detail-title").textContent = dest.title;
+      $("od-detail-kicker").textContent = role === "admin" ? "متابعة مدير النظام" : "إجراء مدير المكتب";
+      $("od-detail-note").textContent = (role === "admin" ? dest.adminNote : dest.officeNote) + (detailStatus !== "all" ? " الفلتر الجاهز: الحالة " + detailStatus + "." : "") ;
+      $("od-detail-body").innerHTML = table(list(key, extra), key);
+      updateFilterNote();
+      $("od-detail").scrollIntoView({ block: "nearest" });
+    }
+
+    function findRow(kind, id) {
+      return records[kind].filter(function (row) { return row.id === id; })[0];
+    }
+
+    function reviewField(label, value) {
+      return "<dt>" + label + "</dt><dd>" + (value || "—") + "</dd>";
+    }
+
+    function showReview(kind, id) {
+      var row = findRow(kind, id);
+      if (!row) return;
+      reviewItem = { kind: kind, id: id };
+      openTarget = null;
+      pendingAction = null;
+      $("od-detail").hidden = false;
+      $("od-detail-kicker").textContent = role === "admin" ? "اطلاع مدير النظام" : "مراجعة قبل القرار";
+      $("od-detail-title").textContent = row.title + " — " + row.person;
+      $("od-detail-note").textContent = "اطّلع على السبب والمدة والملاحظات قبل أي قرار.";
+      var facts = reviewField("مقدم الطلب", row.person)
+        + reviewField("الفرع", row.branch)
+        + reviewField("المركز", row.center)
+        + reviewField("الحالة", row.status)
+        + reviewField("السبب", row.reason)
+        + reviewField("الملاحظات", row.notes)
+        + reviewField("من", row.start)
+        + reviewField("إلى", row.end)
+        + reviewField("المدة", row.duration);
+      if (row.detail) facts += reviewField("البيان", row.detail);
+      var actions = "";
+      if (role === "office" && row.status === "معلق") {
+        actions = '<div class="od-review-actions"><button type="button" class="od-btn od-btn-primary" data-act="approve" data-kind="' + kind + '" data-id="' + row.id + '">موافقة</button><button type="button" class="od-btn" data-act="reject" data-kind="' + kind + '" data-id="' + row.id + '">رفض</button></div>';
+      } else if (role === "admin") {
+        actions = "<p>القرار اليومي مسؤولية مدير المكتب. هذه الشاشة للاطلاع فقط.</p>";
+      }
+      $("od-detail-body").innerHTML = '<div class="od-review"><dl>' + facts + "</dl>" + actions + "</div>";
+      $("od-detail").scrollIntoView({ block: "nearest" });
+    }
+
+    function askAction(kind, id, act) {
+      var row = findRow(kind, id);
+      if (!row) return;
+      pendingAction = { kind: kind, id: id, act: act };
+      var verb = act === "account" ? "تسجيل إنشاء الحساب" : act === "approve" ? "الموافقة" : "الرفض";
+      var centerPick = "";
+      if (act === "account") {
+        var options = records.centers.filter(function (center) { return center.branch === row.branch; }).map(function (center) {
+          return '<option value="' + center.center + '">' + center.center + "</option>";
+        }).join("");
+        centerPick = '<label>تحديد المركز<select id="od-assign-center"><option value="">اختر المركز</option>' + options + "</select></label>";
+      }
+      $("od-detail-body").insertAdjacentHTML("beforeend", '<div class="od-confirm" id="od-confirm"><strong>تأكيد الإجراء</strong><p>' + verb + " لـ " + row.person + '.</p>' + centerPick + '<div class="od-actions"><button type="button" class="od-btn od-btn-primary" id="od-confirm-yes">تأكيد</button><button type="button" class="od-btn" id="od-confirm-no">إلغاء</button></div></div>');
+    }
+
+    function applyAction() {
+      if (!pendingAction) return;
+      var row = findRow(pendingAction.kind, pendingAction.id);
+      if (!row) return;
+      if (pendingAction.act === "account") {
+        var chosen = $("od-assign-center");
+        if (!chosen || !chosen.value) {
+          showToast("حدد المركز قبل إنشاء الحساب.");
+          return;
+        }
+        row.center = chosen.value;
+      }
+      row.status = pendingAction.act === "reject" ? "مرفوض" : pendingAction.act === "account" ? "تم إنشاء الحساب" : "معتمد";
+      var message = pendingAction.act === "account"
+        ? "تم تسجيل إنشاء الحساب."
+        : pendingAction.act === "approve"
+          ? "تمت الموافقة."
+          : "تم الرفض.";
+      pendingAction = null;
+      showToast(message);
+      render();
+    }
+
+    function clearFilters() {
+      $("od-search").value = "";
+      $("od-period").value = "all";
+      $("od-branch").value = "all";
+      $("od-center").value = "all";
+      $("od-status").value = "all";
+      if ($("od-demo-state").value === "empty") {
+        $("od-demo-state").value = "ready";
+        viewState = "ready";
+      }
+      render();
+      if (openTarget) openDestination(openTarget);
+    }
+
+    function render() {
+      setRoleVisibility();
+      updateFilterNote();
+      if (viewState !== "ready") {
+        renderState();
+        return;
+      }
+      var any = count("circles") + count("attendance") + count("assignments") + count("requests") + count("schedules") + count("visits") + count("branches") + count("centers") + count("teachers") + count("supervisors") + count("guides") + count("khatmeen");
+      if (!any) {
+        viewState = "empty";
+        renderState();
+        return;
+      }
+      renderState();
+      renderAlerts();
+      renderCensus();
+      renderCards();
+      renderPanels();
+      if (notesTarget) showAdminNotes();
+      else if (reviewItem) showReview(reviewItem.kind, reviewItem.id);
+      else if (openTarget) openDestination(openTarget);
+    }
+
+    function withLoading(fn) {
+      viewState = "loading";
+      $("od-demo-state").value = "loading";
+      renderState();
+      setTimeout(function () {
+        viewState = "ready";
+        $("od-demo-state").value = "ready";
+        fn();
+      }, 380);
+    }
+
+    root.addEventListener("click", function (event) {
+      var notesBtn = event.target.closest("[data-notes]");
+      if (notesBtn) {
+        showAdminNotes();
+        return;
+      }
+      var openBtn = event.target.closest("[data-open]");
+      if (openBtn) {
+        var key = openBtn.getAttribute("data-open");
+        if (key === "circles") { odPreviewGo("office-circles-preview.html?role=office"); return; }
+        if (key === "teachers") { odPreviewGo("office-users-preview.html?role=office&filter=" + encodeURIComponent("معلم")); return; }
+        if (key === "centers") {
+          odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role));
+          return;
+        }
+        if (key === "branches") {
+          odPreviewGo("office-branches-preview.html?role=admin");
+          return;
+        }
+        if (key === "teachers") {
+          odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+          return;
+        }
+        if (key === "supervisors") {
+          odPreviewGo("office-supervisors-preview.html?role=" + encodeURIComponent(role));
+          return;
+        }
+        if (key === "guides") {
+          odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role));
+          return;
+        }
+        if (key === "khatmeen") {
+          odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role));
+          return;
+        }
+        if (key === "visits") {
+          odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+          return;
+        }
+        var preset = openBtn.getAttribute("data-status") || ((key === "requests" || key === "assignments" || key === "schedules") ? "معلق" : "all");
+        withLoading(function () {
+          reviewItem = null;
+          notesTarget = null;
+          openTarget = key;
+          detailStatus = preset;
+          render();
+        });
+        return;
+      }
+      var reviewBtn = event.target.closest("[data-review]");
+      if (reviewBtn) {
+        var kind = reviewBtn.getAttribute("data-kind");
+        var id = reviewBtn.getAttribute("data-review");
+        odPreviewGo(kind === "schedules"
+          ? "office-schedules-preview.html?id=" + encodeURIComponent(id) + "&role=" + encodeURIComponent(role)
+          : "office-requests-preview.html?kind=" + encodeURIComponent(kind) + "&id=" + encodeURIComponent(id) + "&role=" + encodeURIComponent(role));
+        return;
+      }
+      var assignmentBtn = event.target.closest("[data-assignment]");
+      if (assignmentBtn) {
+        odPreviewGo("office-assignments-preview.html?id=" + encodeURIComponent(assignmentBtn.getAttribute("data-assignment")) + "&role=" + encodeURIComponent(role));
+        return;
+      }
+      var actBtn = event.target.closest("[data-act]");
+      if (actBtn) {
+        askAction(actBtn.getAttribute("data-kind"), actBtn.getAttribute("data-id"), actBtn.getAttribute("data-act"));
+        return;
+      }
+      var attBtn = event.target.closest("[data-att]");
+      if (attBtn) { odPreviewGo("office-attendance-preview.html?role=office&id=" + encodeURIComponent(attBtn.getAttribute("data-att"))); return; }
+      var followBtn = event.target.closest("[data-follow]");
+      if (followBtn) {
+        var followId = followBtn.getAttribute("data-follow");
+        if (String(followId).indexOf("vs") === 0) {
+          odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(followId));
+          return;
+        }
+        if (String(followId).indexOf("k") === 0) {
+          odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(followId));
+          return;
+        }
+        if (String(followId).indexOf("b") === 0) {
+          odPreviewGo("office-branches-preview.html?role=admin&id=" + encodeURIComponent(followId));
+          return;
+        }
+        showToast("فُتحت المتابعة للعرض فقط. لا يوجد اعتماد من مدير النظام.");
+        return;
+      }
+      var staffNav = event.target.closest("[data-nav='staff']");
+      if (staffNav) {
+        odPreviewGo("office-staff-preview.html?role=admin");
+        return;
+      }
+      var notificationsNav = event.target.closest("[data-nav='notifications']");
+      if (notificationsNav) {
+        odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var centersNav = event.target.closest("[data-nav='centers']");
+      if (centersNav) {
+        odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var circlesNav = event.target.closest("[data-nav='circles']");
+      if (circlesNav) {
+        odPreviewGo("office-circles-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var khatmNav = event.target.closest("[data-nav='khatm']");
+      if (khatmNav) {
+        odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var usersNav = event.target.closest("[data-nav='users']");
+      if (usersNav) {
+        odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var teachersNav = event.target.closest("[data-nav='teachers']");
+      if (teachersNav) {
+        odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var supervisorsNav = event.target.closest("[data-nav='supervisors']");
+      if (supervisorsNav) {
+        odPreviewGo("office-supervisors-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var inspectorsNav = event.target.closest("[data-nav='inspectors']");
+      if (inspectorsNav) {
+        odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var requestsNav = event.target.closest("[data-nav='requests']");
+      if (requestsNav) {
+        odPreviewGo("office-requests-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var assignmentsNav = event.target.closest("[data-nav='assignments']");
+      if (assignmentsNav) {
+        odPreviewGo("office-assignments-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var schedulesNav = event.target.closest("[data-nav='schedules']");
+      if (schedulesNav) {
+        odPreviewGo("office-schedules-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var exceptionsNav = event.target.closest("[data-nav='exceptions']");
+      if (exceptionsNav) {
+        odPreviewGo("office-exceptions-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var attendanceNav = event.target.closest("[data-nav='attendance']");
+      if (attendanceNav) {
+        odPreviewGo("office-attendance-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var transfersNav = event.target.closest("[data-nav='transfers']");
+      if (transfersNav) {
+        odPreviewGo("office-transfers-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var visitsNav = event.target.closest("[data-nav='visits']");
+      if (visitsNav) {
+        odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var criteriaNav = event.target.closest("[data-nav='criteria']");
+      if (criteriaNav) {
+        odPreviewGo("office-criteria-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var evaluationsNav = event.target.closest("[data-nav='evaluations']");
+      if (evaluationsNav) {
+        odPreviewGo("office-evaluations-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var coursesNav = event.target.closest("[data-nav='courses']");
+      if (coursesNav) {
+        odPreviewGo("office-courses-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var competitionsNav = event.target.closest("[data-nav='competitions']");
+      if (competitionsNav) {
+        odPreviewGo("office-competitions-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var later = event.target.closest("[data-nav='later']");
+      if (later) {
+        showToast("هذه الصفحة ستُراجع بعد اعتماد لوحة المتابعة.");
+      }
+    });
+
+    root.querySelectorAll('input[name="od-role"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        role = input.value;
+        openTarget = null;
+        notesTarget = null;
+        reviewItem = null;
+        detailStatus = "all";
+        $("od-detail").hidden = true;
+        $("od-status").value = "all";
+        syncNotifyCount();
+        withLoading(render);
+      });
+    });
+
+    ["od-search", "od-period", "od-branch", "od-center", "od-status"].forEach(function (id) {
+      $(id).addEventListener("input", function () { withLoading(render); });
+      $(id).addEventListener("change", function () { withLoading(render); });
+    });
+
+    $("od-clear-filters").addEventListener("click", clearFilters);
+    $("od-detail-close").addEventListener("click", function () {
+      openTarget = null;
+      notesTarget = null;
+      reviewItem = null;
+      detailStatus = "all";
+      pendingAction = null;
+      $("od-detail").hidden = true;
+      render();
+    });
+    $("od-demo-state").addEventListener("change", function () {
+      viewState = $("od-demo-state").value;
+      render();
+    });
+    $("od-bell").addEventListener("click", function () {
+      odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+    });
+    root.addEventListener("click", function (event) {
+      if (event.target.id === "od-confirm-yes") applyAction();
+      if (event.target.id === "od-confirm-no") {
+        pendingAction = null;
+        var box = $("od-confirm");
+        if (box) box.remove();
+      }
+    });
+
+    function applySavedDecisions() {
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem("mvp-decisions") || "{}"); } catch (e) { saved = {}; }
+      records.requests.forEach(function (row) {
+        if (saved[row.id]) row.status = saved[row.id];
+      });
+      var scheduleRows = [];
+      try { scheduleRows = JSON.parse(localStorage.getItem("mvp-schedule-requests") || "[]"); } catch (e) { scheduleRows = []; }
+      records.schedules.forEach(function (row) {
+        var stored = scheduleRows.filter(function (item) { return item.id === row.id; })[0];
+        if (stored && stored.status) row.status = stored.status;
+        else if (saved[row.id]) row.status = saved[row.id];
+      });
+      var createdAssignments = [];
+      try { createdAssignments = JSON.parse(localStorage.getItem("mvp-created-assignments") || "[]"); } catch (e) { createdAssignments = []; }
+      createdAssignments.forEach(function (row) {
+        if (records.assignments.some(function (item) { return item.id === row.id; })) return;
+        records.assignments.push({
+          id: row.id,
+          title: row.title,
+          person: row.person,
+          branch: row.branch,
+          center: row.center || "",
+          status: row.status || "معلق",
+          period: "today",
+          adminNote: row.adminNote || ""
+        });
+      });
+      var assigned = {};
+      try { assigned = JSON.parse(localStorage.getItem("mvp-assignments") || "{}"); } catch (e) { assigned = {}; }
+      records.assignments.forEach(function (row) {
+        if (!assigned[row.id]) return;
+        row.status = assigned[row.id].status || row.status;
+        row.center = assigned[row.id].center || row.center;
+      });
+      var storedKhatm = [];
+      try { storedKhatm = JSON.parse(localStorage.getItem("mvp-khatm") || "[]"); } catch (e) { storedKhatm = []; }
+      if (storedKhatm && storedKhatm.length) {
+        records.khatmeen = storedKhatm.map(function (row) {
+          return {
+            id: row.id,
+            title: row.gender === "أنثى" ? "خاتمة" : "خاتم",
+            person: row.name,
+            branch: row.branch,
+            center: row.center,
+            status: row.certificateIssued ? "صدرت الشهادة" : "بانتظار الشهادة",
+            period: "all",
+            detail: "ختم في " + row.completedAt,
+            gender: row.gender
+          };
+        });
+      }
+    }
+
+    var params = new URLSearchParams(location.search);
+    if (true) {
+      role = "office";
+      var officeRadio = document.querySelector('input[name="od-role"][value="office"]');
+      if (officeRadio) officeRadio.checked = true;
+    }
+    function syncNotifyCount() {
+      var defaults = role === "admin"
+        ? { n5: true, n6: true, n7: true, n8: false }
+        : { n1: true, n2: true, n3: true, n4: false };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem("mvp-notifications") || "{}"); } catch (e) { map = {}; }
+      var count = 0;
+      Object.keys(defaults).forEach(function (id) {
+        var unread = defaults[id];
+        if (map[id] === 1) unread = false;
+        if (map[id] === 0) unread = true;
+        if (unread) count += 1;
+      });
+      var badge = $("od-notify-count");
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      $("od-bell").setAttribute("aria-label", count ? "الإشعارات، " + count + " غير مقروءة" : "الإشعارات");
+    }
+
+    syncNotifyCount();
+    render();
+  })();
+</script>
+<script src="../js/preview-session.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

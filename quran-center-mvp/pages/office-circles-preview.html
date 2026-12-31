@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var hash = location.hash || "";
+      var prefix = "#od-preview-sync=";
+      if (hash.indexOf(prefix) !== 0) return;
+      try {
+        var payload = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+        Object.keys(payload).forEach(function (key) {
+          if (key.indexOf("mvp-") === 0 && payload[key] != null) {
+            localStorage.setItem(key, payload[key]);
+          }
+        });
+      } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الحلقات</title>
+  <style>
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6F8; color: #080F16; overflow: hidden; }
+    #office-circles {
+      --od-dark: #080F16; --od-accent: #106B88; --od-bg: #F4F6F8; --od-surface: #FFFFFF; --od-ink: #080F16; --od-muted: #5C6770; --od-line: #E2E7EB;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden; direction: rtl;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 14px; line-height: 1.6; background: var(--od-bg); color: var(--od-ink);
+    }
+    #office-circles [hidden] { display: none !important; }
+    #office-circles .od-sitehead {
+      position: relative; display: flex; justify-content: space-between; align-items: center; gap: 28px; min-height: 158px; padding: 8px 24px; overflow: hidden;
+      background-color: var(--od-dark); background-image: url("../assets/office-pattern.png?v=44"); background-repeat: repeat-x; background-size: auto 100%; background-position: left center; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #office-circles .od-sitehead::before {
+      content: ""; position: absolute; inset: -20% -10%;
+      background: radial-gradient(ellipse 38% 90% at 20% 50%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 32% 80% at 76% 42%, rgba(255, 255, 255, 0.06), transparent 70%);
+      animation: od-head-drift 18s ease-in-out infinite alternate; pointer-events: none; z-index: 0;
+    }
+    #office-circles .od-head-mark { position: absolute; left: calc(50% - 36px); top: 50%; z-index: 1; height: 112px; width: auto; transform: translate(-50%, -50%); opacity: 0.2; pointer-events: none; }
+    #office-circles .od-logo, #office-circles .od-sitehead-meta { position: relative; z-index: 2; }
+    @keyframes od-head-drift { from { transform: translateX(3%); } to { transform: translateX(-3%); } }
+    @keyframes od-side-drift { from { background-position: 72% 0%, 18% 100%; } to { background-position: 28% 0%, 72% 100%; } }
+    @media (prefers-reduced-motion: reduce) { #office-circles .od-sitehead::before, #office-circles .od-sidebar { animation: none; } }
+    #office-circles .od-logo { display: block; height: 142px; width: auto; max-width: min(760px, 68vw); object-fit: contain; object-position: right center; }
+    #office-circles .od-sitehead-meta { display: flex; gap: 14px; align-items: center; margin-inline-start: auto; color: #FFFFFF; }
+    #office-circles .od-identity { display: flex; align-items: center; gap: 10px; max-width: min(240px, 28vw); }
+    #office-circles .od-identity-text { min-width: 0; }
+    #office-circles .od-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-circles .od-user, #office-circles .od-role { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+    #office-circles .od-user { font-weight: 600; }
+    #office-circles .od-role { color: #C5CED4; font-size: 12px; }
+    #office-circles .od-scope { padding-inline: 14px; border-inline-start: 1px solid rgba(255,255,255,0.16); color: #E7EEF2; font-size: 13px; white-space: nowrap; }
+    #office-circles .od-notify { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; background: transparent; color: #FFFFFF; cursor: pointer; }
+    #office-circles .od-notify svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #office-circles .od-notify:hover { background: rgba(255,255,255,0.08); }
+    #office-circles .od-notify-count { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--od-accent); color: #FFFFFF; font-size: 10px; font-weight: 700; }
+    #office-circles .od-preview-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--od-surface); border-bottom: 1px solid var(--od-line); color: var(--od-muted); font-size: 13px; min-height: 59px; box-sizing: border-box; }
+    #office-circles .od-preview-group, #office-circles .od-role-switch { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #office-circles .od-role-switch label { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border: 1px solid var(--od-line); border-radius: 6px; background: var(--od-bg); color: var(--od-ink); cursor: pointer; white-space: nowrap; }
+    #office-circles .od-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
+    #office-circles .od-sidebar {
+      background-color: var(--od-dark);
+      background-image: radial-gradient(ellipse 90% 42% at 50% 16%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 80% 38% at 42% 82%, rgba(255, 255, 255, 0.06), transparent 70%);
+      background-repeat: no-repeat; background-size: 170% 100%, 160% 100%; animation: od-side-drift 18s ease-in-out infinite alternate;
+      color: #FFFFFF; padding: 16px 12px 22px; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent;
+    }
+    #office-circles .od-sidebar::-webkit-scrollbar { width: 8px; }
+    #office-circles .od-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 8px; }
+    #office-circles .od-brand { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; padding: 2px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #office-circles .od-brand strong { font-size: 15px; font-weight: 600; }
+    #office-circles .od-brand span, #office-circles .od-nav-group { color: #C5CED4; font-size: 12px; }
+    #office-circles .od-nav-group { margin: 16px 10px 6px; color: #9AABBB; font-size: 11px; font-weight: 600; }
+    #office-circles .od-nav-item { display: block; width: 100%; text-align: right; border: 0; background: transparent; color: #E7EEF2; padding: 9px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+    #office-circles .od-nav-item.is-active { background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-circles .od-nav-item:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+    #office-circles .od-nav-item.is-active:hover { background: var(--od-accent); }
+    #office-circles .od-main { padding: 16px 18px 24px; overflow: auto; min-width: 0; }
+    #office-circles .od-banner, #office-circles .od-card { background: var(--od-surface); border: 1px solid var(--od-line); border-radius: 8px; padding: 14px 16px; }
+    #office-circles .od-banner { margin-bottom: 14px; color: var(--od-muted); }
+    #office-circles h1 { margin: 0 0 6px; font-size: 28px; }
+    #office-circles h2 { margin: 0 0 10px; font-size: 18px; }
+    #office-circles .od-lead { margin: 0 0 8px; color: var(--od-muted); }
+    #office-circles .od-headrow { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 8px; }
+    #office-circles .od-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    #office-circles .od-toolbar label, #office-circles .od-form label { display: flex; flex-direction: column; gap: 4px; color: var(--od-muted); font-size: 12px; }
+    #office-circles .od-toolbar input, #office-circles .od-toolbar select, #office-circles .od-form input, #office-circles .od-form select { min-width: 180px; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; color: var(--od-ink); background: #FFFFFF; }
+    #office-circles .od-card { margin-bottom: 14px; }
+    #office-circles #hl-table, #office-circles #hl-detail { overflow-x: auto; }
+    #office-circles table { width: 100%; border-collapse: collapse; }
+    #office-circles th, #office-circles td { text-align: right; padding: 12px 14px; border-bottom: 1px solid var(--od-line); white-space: nowrap; vertical-align: middle; }
+    #office-circles #hl-table th, #office-circles #hl-table td { white-space: normal; padding: 10px 8px; }
+    #office-circles #hl-table th:last-child, #office-circles #hl-table td:last-child { width: 1%; white-space: nowrap; padding-inline: 10px; }
+    #office-circles th { color: var(--od-muted); background: var(--od-bg); }
+    #office-circles .od-btn { box-sizing: border-box; border: 1px solid var(--od-line); background: #FFFFFF; color: var(--od-ink); border-radius: 6px; padding: 8px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
+    #office-circles #hl-table .od-btn { display: inline-block; }
+    #office-circles .od-btn:hover { border-color: var(--od-accent); color: var(--od-accent); }
+    #office-circles .od-btn-primary { background: var(--od-accent); color: #FFFFFF; border-color: var(--od-accent); }
+    #office-circles .od-btn-primary:hover { background: #0E5F78; color: #FFFFFF; }
+    #office-circles .od-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    #office-circles dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; margin: 0 0 16px; }
+    #office-circles dt { color: var(--od-muted); }
+    #office-circles dd { margin: 0; }
+    #office-circles .od-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    #office-circles .od-form .od-span { grid-column: 1 / -1; }
+    #office-circles .od-confirm { margin-top: 14px; padding: 12px; background: var(--od-bg); border-radius: 6px; }
+    #office-circles .od-empty { padding: 28px 16px; color: var(--od-muted); text-align: center; }
+    #office-circles .od-note { margin: 0 0 12px; color: var(--od-muted); }
+    #office-circles .od-census { margin-bottom: 14px; }
+    #office-circles .od-census-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+    #office-circles .od-census-head h2 { margin: 0; }
+    #office-circles .od-census-head span { color: var(--od-muted); font-size: 12px; }
+    #office-circles .od-census-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    #office-circles .od-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: right; border: 1px solid var(--od-line); border-radius: 8px; background: #F7F9FA; color: var(--od-ink); padding: 14px 16px; cursor: pointer; font: inherit; }
+    #office-circles .od-stat:hover { background: #F7FBFC; border-color: var(--od-accent); }
+    #office-circles .od-stat.is-active { border-color: var(--od-accent); background: #FFFFFF; }
+    #office-circles .od-stat span { color: var(--od-muted); }
+    #office-circles .od-stat strong { font-size: 28px; line-height: 1.2; }
+    #office-circles .od-stat em { color: var(--od-muted); font-style: normal; font-size: 12px; }
+    #office-circles .od-toast { position: fixed; left: 18px; bottom: 18px; background: var(--od-dark); color: #FFFFFF; border-radius: 8px; padding: 12px 14px; }
+    @media (max-width: 1100px) {
+      #office-circles .od-shell { grid-template-columns: 188px minmax(0, 1fr); }
+      #office-circles .od-sitehead { min-height: 116px; padding: 8px 16px; gap: 12px; }
+      #office-circles .od-logo { height: 96px; max-width: min(340px, 42vw); }
+      #office-circles .od-head-mark { left: calc(50% - 18px); height: 84px; }
+      #office-circles .od-identity { max-width: min(180px, 36vw); }
+      #office-circles .od-form, #office-circles .od-census-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      #office-circles .od-scope { display: none; }
+      #office-circles .od-logo { height: 78px; max-width: min(250px, 40vw); }
+      #office-circles .od-sitehead { min-height: 96px; }
+      #office-circles .od-head-mark { left: 50%; height: 68px; opacity: 0.16; }
+    }
+    .od-preview-bar, .od-notify { display: none !important; }
+  </style>
+</head>
+<body>
+<div id="office-circles" dir="rtl" lang="ar">
+  <header class="od-sitehead">
+    <img class="od-head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+    <img class="od-logo" src="../assets/office-logo-transparent.png" alt="الهيئة العامة للأوقاف والشؤون الإسلامية — إدارة شؤون القرآن الكريم والسنة النبوية">
+    <div class="od-sitehead-meta">
+      <div class="od-identity">
+        <span class="od-avatar" id="hl-avatar">س</span>
+        <div class="od-identity-text">
+          <strong class="od-user" id="hl-user">سارة الفيتوري</strong>
+          <span class="od-role" id="hl-role">مدير المكتب</span>
+        </div>
+      </div>
+      <span class="od-scope" id="hl-scope">فرع طرابلس</span>
+      <button type="button" class="od-notify" id="hl-bell" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 9.2a5.6 5.6 0 0 1 11.2 0c0 4.1 1.2 5.4 1.2 5.4H5.2s1.2-1.3 1.2-5.4Z"></path><path d="M10 18.2a2 2 0 0 0 4 0"></path></svg>
+        <span class="od-notify-count" id="hl-count">3</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="od-preview-bar">
+    <div class="od-preview-group">
+      <span>معاينة حسب الصلاحية</span>
+      <div class="od-role-switch" role="radiogroup" aria-label="اختيار صلاحية العرض">
+        <label><input type="radio" name="hl-role" value="admin"> مدير النظام</label>
+        <label><input type="radio" name="hl-role" value="office" checked> مدير المكتب</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="od-shell">
+    <aside class="od-sidebar" aria-label="القائمة الجانبية">
+      <div class="od-brand">
+        <strong id="hl-brand">موقع المكتب</strong>
+        <span id="hl-brand-scope">فرع طرابلس</span>
+      </div>
+      <nav>
+        <p class="od-nav-group">الرئيسية</p>
+        <button type="button" class="od-nav-item" data-nav="dashboard">لوحة المتابعة</button>
+        <div id="hl-admin-nav" hidden>
+          <p class="od-nav-group">الإدارة العليا</p>
+        </div>
+        <p class="od-nav-group">الهيكل</p>
+        <button type="button" class="od-nav-item" data-nav="centers">المراكز</button>
+        <button type="button" class="od-nav-item is-active" data-nav="circles">الحلقات</button>
+        <p class="od-nav-group">الكادر</p>
+        <button type="button" class="od-nav-item" data-nav="users">المستخدمون</button>
+        <button type="button" class="od-nav-item" data-nav="supervisors">المشرفون</button>
+        <p class="od-nav-group">الدوام والاعتماد</p>
+        <button type="button" class="od-nav-item" data-nav="attendance">الحضور</button>
+        <button type="button" class="od-nav-item" data-nav="requests">طلبات الإجازة</button>
+        <p class="od-nav-group">الميدان</p>
+        <button type="button" class="od-nav-item" data-nav="visits">الزيارات</button>
+        <p class="od-nav-group">الحساب</p>
+        <button type="button" class="od-nav-item" data-mvp-logout>تسجيل الخروج</button>
+      </nav>
+    </aside>
+
+    <main class="od-main">
+      <p class="od-banner">إنشاء الحلقة وتعديلها وربط المعلم وتحديد جدولها من عمل مدير المكتب.</p>
+      <div class="od-headrow">
+        <div>
+          <h1>الحلقات</h1>
+          <p class="od-lead" id="hl-lead">افتح الحلقة للاطلاع على بياناتها وجدولها المعتمد وبيانات التواصل مع المعلم.</p>
+        </div>
+        <button type="button" class="od-btn od-btn-primary" id="hl-add">إضافة حلقة</button>
+      </div>
+
+      <section class="od-card" id="hl-form-card" hidden></section>
+      <section class="od-card" id="hl-detail" hidden></section>
+      <section class="od-census" id="hl-census" aria-label="أعداد الحلقات"></section>
+
+      <div class="od-toolbar">
+        <label>بحث<input id="hl-search" type="search" placeholder="الحلقة أو المعلم أو المركز"></label>
+        <label id="hl-branch-wrap">الفرع
+          <select id="hl-branch">
+            <option value="all">كل الفروع</option>
+            <option value="طرابلس">طرابلس</option>
+            <option value="بنغازي">بنغازي</option>
+            <option value="مصراتة">مصراتة</option>
+            <option value="الزاوية">الزاوية</option>
+          </select>
+        </label>
+        <label>المركز
+          <select id="hl-center"><option value="all">كل المراكز</option></select>
+        </label>
+        <label>النوع
+          <select id="hl-gender">
+            <option value="all">كل الأنواع</option>
+            <option value="ذكور">ذكور</option>
+            <option value="إناث">إناث</option>
+          </select>
+        </label>
+        <label>الحالة
+          <select id="hl-status">
+            <option value="all">كل الحالات</option>
+            <option value="نشط">نشط</option>
+            <option value="موقوف">موقوف</option>
+          </select>
+        </label>
+        <label>المعلم
+          <select id="hl-teacher-filter">
+            <option value="all">الكل</option>
+            <option value="assigned">مرتبط بمعلم</option>
+            <option value="none">بلا معلم</option>
+          </select>
+        </label>
+        <button type="button" class="od-btn" id="hl-clear">إزالة الفلاتر</button>
+      </div>
+
+      <section class="od-card" id="hl-table"></section>
+    </main>
+  </div>
+  <div class="od-toast" id="hl-toast" hidden role="status"></div>
+</div>
+<script src="../js/mvp-data.js"></script>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var role = "office";
+    var openId = params.get("id") || "";
+    var presetCenter = params.get("center") || "";
+    var presetBranch = params.get("branch") || "";
+    var editingId = "";
+    var pendingStop = "";
+    var cardFilter = "all";
+
+    var teachers = mvp.teachers().filter(function (u) { return u.status === "نشط"; });
+    var centers = mvp.get("centers");
+    var circles = [
+      { id: "h1", code: "CIR-01", name: "حلقة الفجر", center: "مركز النور", branch: "طرابلس", gender: "ذكور", shift: "صباحي", capacity: "18", teacher: "محمد الفيتوري", status: "نشط", memorizers: 16, khatmeen: 1, schedule: [{ day: "السبت", start: "08:00", end: "10:00" }, { day: "الإثنين", start: "08:00", end: "10:00" }] },
+      { id: "h2", code: "CIR-02", name: "حلقة العصر", center: "مركز النور", branch: "طرابلس", gender: "ذكور", shift: "مسائي", capacity: "16", teacher: "سالم الورفلي", status: "نشط", memorizers: 14, khatmeen: 1, schedule: [{ day: "الأحد", start: "16:00", end: "18:00" }, { day: "الثلاثاء", start: "16:00", end: "18:00" }] },
+      { id: "h3", code: "CIR-03", name: "حلقة النور", center: "مركز النور", branch: "طرابلس", gender: "إناث", shift: "مسائي", capacity: "15", teacher: "", status: "نشط", memorizers: 9, khatmeen: 0, schedule: [] },
+      { id: "h4", code: "CIR-04", name: "حلقة المغرب", center: "مركز النور", branch: "طرابلس", gender: "ذكور", shift: "مسائي", capacity: "14", teacher: "", status: "نشط", memorizers: 7, khatmeen: 0, schedule: [] },
+      { id: "h5", code: "CIR-05", name: "حلقة النور", center: "مركز اليقين", branch: "طرابلس", gender: "إناث", shift: "صباحي", capacity: "16", teacher: "فاطمة علي", status: "نشط", memorizers: 13, khatmeen: 1, schedule: [] },
+      { id: "h6", code: "CIR-06", name: "حلقة اليقين", center: "مركز اليقين", branch: "طرابلس", gender: "إناث", shift: "مسائي", capacity: "14", teacher: "هدى المبروك", status: "نشط", memorizers: 11, khatmeen: 0, schedule: [{ day: "الإثنين", start: "16:00", end: "18:00" }] },
+      { id: "h7", code: "CIR-07", name: "حلقة الضحى", center: "مركز اليقين", branch: "طرابلس", gender: "إناث", shift: "صباحي", capacity: "12", teacher: "", status: "نشط", memorizers: 7, khatmeen: 0, schedule: [] },
+      { id: "h8", code: "CIR-08", name: "حلقة الفتح", center: "مركز الفتح", branch: "طرابلس", gender: "ذكور", shift: "مسائي", capacity: "20", teacher: "يوسف حسن", status: "نشط", memorizers: 15, khatmeen: 0, schedule: [{ day: "الثلاثاء", start: "16:00", end: "18:00" }, { day: "الخميس", start: "16:00", end: "18:00" }] },
+      { id: "h9", code: "CIR-09", name: "حلقة العصر", center: "مركز الفتح", branch: "طرابلس", gender: "ذكور", shift: "مسائي", capacity: "16", teacher: "", status: "نشط", memorizers: 5, khatmeen: 0, schedule: [] },
+      { id: "h10", code: "CIR-10", name: "حلقة الفجر", center: "مركز الفتح", branch: "طرابلس", gender: "ذكور", shift: "صباحي", capacity: "12", teacher: "", status: "موقوف", memorizers: 2, khatmeen: 0, schedule: [] },
+      { id: "h11", code: "CIR-11", name: "حلقة الهدى", center: "مركز الهدى", branch: "بنغازي", gender: "إناث", shift: "مسائي", capacity: "18", teacher: "عائشة المبروك", status: "نشط", memorizers: 12, khatmeen: 1, schedule: [{ day: "الأحد", start: "16:00", end: "18:00" }] },
+      { id: "h12", code: "CIR-12", name: "حلقة الفرقان", center: "مركز الفرقان", branch: "مصراتة", gender: "ذكور", shift: "مسائي", capacity: "17", teacher: "خالد سالم", status: "نشط", memorizers: 10, khatmeen: 1, schedule: [{ day: "الإثنين", start: "16:00", end: "18:00" }] },
+      { id: "h13", code: "CIR-13", name: "حلقة الفتح", center: "مركز الفتح", branch: "الزاوية", gender: "ذكور", shift: "مسائي", capacity: "15", teacher: "سالم حسن", status: "نشط", memorizers: 8, khatmeen: 0, schedule: [{ day: "الخميس", start: "16:00", end: "18:00" }] }
+    ];
+
+    function saved() { try { return JSON.parse(localStorage.getItem("mvp-circles") || "null"); } catch (e) { return null; } }
+    function persist() { localStorage.setItem("mvp-circles", JSON.stringify(circles)); }
+    var stored = saved();
+    if (stored && stored.length) circles = stored;
+    try {
+      var approvedSchedules = JSON.parse(localStorage.getItem("mvp-approved-schedules") || "{}");
+      circles = circles.map(function (circle) {
+        return approvedSchedules[circle.id] ? Object.assign({}, circle, { schedule: approvedSchedules[circle.id] }) : circle;
+      });
+    } catch (e) {}
+
+    try {
+      var storedUsers = JSON.parse(localStorage.getItem("mvp-users") || "null");
+      if (storedUsers && storedUsers.length) {
+        teachers.forEach(function (teacher) {
+          var match = storedUsers.filter(function (row) { return row.name === teacher.name && row.branch === teacher.branch && row.teacherClass; })[0];
+          if (match) teacher.teacherClass = match.teacherClass;
+        });
+      }
+    } catch (e) {}
+    try {
+      var placements = JSON.parse(localStorage.getItem("mvp-placements") || "{}");
+      var byName = { "محمد الفيتوري": "u2", "فاطمة علي": "u3", "يوسف حسن": "u4", "هدى المبروك": "u5", "سالم الورفلي": "u6", "عائشة المبروك": "u13", "خالد سالم": "u17", "سالم حسن": "u21" };
+      teachers.forEach(function (teacher) {
+        var id = byName[teacher.name];
+        if (id && placements[id] && placements[id].branch) teacher.branch = placements[id].branch;
+      });
+    } catch (e) {}
+    function teacherInfo(name) {
+      return teachers.filter(function (row) { return row.name === name; })[0] || null;
+    }
+    function scoped() {
+      if (role === "office") return circles.filter(function (row) { return row.branch === "طرابلس"; });
+      return circles;
+    }
+    function find(id) { return scoped().filter(function (row) { return row.id === id; })[0]; }
+    function toast(text) {
+      var el = document.getElementById("hl-toast");
+      el.hidden = false; el.textContent = text;
+      setTimeout(function () { el.hidden = true; }, 2800);
+    }
+    function field(label, value) { return "<dt>" + label + "</dt><dd>" + (value || "—") + "</dd>"; }
+    function pageUrl(id) {
+      var url = "office-circles-preview.html?role=" + encodeURIComponent(role);
+      if (id) url += "&id=" + encodeURIComponent(id);
+      return url;
+    }
+    function syncNotifyCount() {
+      var defaults = role === "admin" ? { n5: true, n6: true, n7: true, n8: false } : { n1: true, n2: true, n3: true, n4: false };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem("mvp-notifications") || "{}"); } catch (e) { map = {}; }
+      var count = 0;
+      Object.keys(defaults).forEach(function (id) {
+        var unread = defaults[id];
+        if (map[id] === 1) unread = false;
+        if (map[id] === 0) unread = true;
+        if (unread) count += 1;
+      });
+      var badge = document.getElementById("hl-count");
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      document.getElementById("hl-bell").setAttribute("aria-label", count ? "الإشعارات، " + count + " غير مقروءة" : "الإشعارات");
+    }
+    function fillCenterFilter() {
+      var select = document.getElementById("hl-center");
+      var branch = document.getElementById("hl-branch").value;
+      var list = centers.filter(function (center) {
+        if (role === "office") return center.branch === "طرابلس";
+        if (branch !== "all") return center.branch === branch;
+        return true;
+      });
+      var current = select.value || "all";
+      select.innerHTML = '<option value="all">كل المراكز</option>' + list.map(function (center) {
+        var label = role === "admin" ? center.name + " — " + center.branch : center.name;
+        return '<option value="' + center.name + "|" + center.branch + '">' + label + "</option>";
+      }).join("");
+      if (presetCenter) {
+        var match = list.filter(function (center) {
+          if (center.name !== presetCenter) return false;
+          if (presetBranch) return center.branch === presetBranch;
+          return true;
+        })[0];
+        if (match) select.value = match.name + "|" + match.branch;
+        presetCenter = "";
+        presetBranch = "";
+      } else if ([].some.call(select.options, function (opt) { return opt.value === current; })) {
+        select.value = current;
+      }
+    }
+    function setRoleUi() {
+      var admin = role === "admin";
+      document.getElementById("hl-avatar").textContent = admin ? "أ" : "س";
+      document.getElementById("hl-user").textContent = admin ? "أحمد المبروك" : "سارة الفيتوري";
+      document.getElementById("hl-role").textContent = admin ? "مدير النظام" : "مدير المكتب";
+      document.getElementById("hl-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("hl-brand").textContent = admin ? "إدارة النظام" : "موقع المكتب";
+      document.getElementById("hl-brand-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("hl-admin-nav").hidden = !admin;
+      document.getElementById("hl-branch-wrap").hidden = !admin;
+      document.getElementById("hl-add").hidden = admin;
+      document.getElementById("hl-lead").textContent = admin
+        ? "اطّلع على حلقات كل الفروع. الإنشاء والتعديل وربط المعلم مسؤولية مكتب الفرع."
+        : "أضف حلقات فرعك، واربط المعلم وحدد الجدول من ملف الحلقة.";
+      document.querySelector('input[name="hl-role"][value="' + role + '"]').checked = true;
+      fillCenterFilter();
+    }
+    function censusRows() {
+      var branch = document.getElementById("hl-branch").value;
+      var center = document.getElementById("hl-center").value;
+      return scoped().filter(function (row) {
+        if (role === "admin" && branch !== "all" && row.branch !== branch) return false;
+        if (center !== "all") {
+          var parts = center.split("|");
+          if (row.center !== parts[0] || row.branch !== parts[1]) return false;
+        }
+        return true;
+      });
+    }
+    function renderCards() {
+      var rows = censusRows();
+      var scope = role === "admin"
+        ? (document.getElementById("hl-branch").value === "all" ? "أعداد كل الفروع" : "أعداد فرع " + document.getElementById("hl-branch").value)
+        : "أعداد فرع طرابلس";
+      var cards = [
+        { kind: "all", label: "إجمالي الحلقات", value: rows.length, hint: "عرض كل الحلقات" },
+        { kind: "ذكور", label: "حلقات الذكور", value: rows.filter(function (row) { return row.gender === "ذكور"; }).length, hint: "عرض حلقات الذكور" },
+        { kind: "إناث", label: "حلقات الإناث", value: rows.filter(function (row) { return row.gender === "إناث"; }).length, hint: "عرض حلقات الإناث" },
+        { kind: "none", label: "بلا معلم", value: rows.filter(function (row) { return !row.teacher; }).length, hint: "عرض الحلقات بلا معلم" }
+      ];
+      document.getElementById("hl-census").innerHTML = '<div class="od-census-head"><h2>' + scope + '</h2></div><div class="od-census-grid">'
+        + cards.map(function (card) {
+          return '<button type="button" class="od-stat' + (cardFilter === card.kind ? " is-active" : "") + '" data-card="' + card.kind + '"><span>' + card.label + '</span><strong>' + card.value + '</strong><em>' + card.hint + '</em></button>';
+        }).join("") + "</div>";
+    }
+    function filtered() {
+      var q = document.getElementById("hl-search").value.trim();
+      var branch = document.getElementById("hl-branch").value;
+      var center = document.getElementById("hl-center").value;
+      var gender = document.getElementById("hl-gender").value;
+      var status = document.getElementById("hl-status").value;
+      var teacherFilter = document.getElementById("hl-teacher-filter").value;
+      return scoped().filter(function (row) {
+        if (role === "admin" && branch !== "all" && row.branch !== branch) return false;
+        if (center !== "all") {
+          var parts = center.split("|");
+          if (row.center !== parts[0] || row.branch !== parts[1]) return false;
+        }
+        if (gender !== "all" && row.gender !== gender) return false;
+        if (status !== "all" && row.status !== status) return false;
+        if (teacherFilter === "assigned" && !row.teacher) return false;
+        if (teacherFilter === "none" && row.teacher) return false;
+        if (cardFilter === "ذكور" && row.gender !== "ذكور") return false;
+        if (cardFilter === "إناث" && row.gender !== "إناث") return false;
+        if (cardFilter === "none" && row.teacher) return false;
+        if (q && (row.name + " " + row.center + " " + (row.teacher || "")).indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function renderList() {
+      renderCards();
+      var rows = filtered();
+      var box = document.getElementById("hl-table");
+      if (!rows.length) {
+        box.innerHTML = '<div class="od-empty">لا توجد حلقات مطابقة للفلاتر الحالية.</div>';
+        return;
+      }
+      var head = role === "admin"
+        ? "<th>الحلقة</th><th>المركز</th><th>الفرع</th><th>النوع</th><th>الفترة</th><th>المعلم</th><th>السعة</th><th>الحالة</th><th>الإجراء</th>"
+        : "<th>الحلقة</th><th>المركز</th><th>النوع</th><th>الفترة</th><th>المعلم</th><th>السعة</th><th>الحالة</th><th>الإجراء</th>";
+      var body = rows.map(function (row) {
+        var cells = "<td>" + row.name + "</td><td>" + row.center + "</td>";
+        if (role === "admin") cells += "<td>" + row.branch + "</td>";
+        cells += "<td>" + row.gender + "</td><td>" + (row.shift || "—") + "</td><td>" + (row.teacher || "لم يحدد بعد") + "</td><td>" + (row.capacity || "—") + "</td><td>" + row.status + "</td>";
+        cells += '<td><button type="button" class="od-btn" data-open="' + row.id + '">فتح الحلقة</button></td>';
+        return "<tr>" + cells + "</tr>";
+      }).join("");
+      box.innerHTML = "<h2>قائمة الحلقات</h2><table><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    }
+    function renderDetail() {
+      var box = document.getElementById("hl-detail");
+      var row = openId ? find(openId) : null;
+      if (!row) { box.hidden = true; return; }
+      box.hidden = false;
+      var info = teacherInfo(row.teacher);
+      var facts = field("رمز الحلقة", row.code) + field("اسم الحلقة", row.name) + field("المركز", row.center) + field("الفرع", row.branch)
+        + field("النوع", row.gender) + field("الفترة أو التمييز", row.shift) + field("السعة المستهدفة", row.capacity)
+        + field("المعلم", row.teacher || "لم يحدد بعد") + (row.teacher ? field("التصنيف", info ? info.teacherClass : "—") : "") + field("الحالة", row.status)
+        + field("عدد الحافظين", String(row.memorizers));
+      var contact = row.teacher
+        ? "<h2>التواصل مع المعلم</h2><dl>" + field("الاسم", info ? info.name : row.teacher) + field("التصنيف", info ? info.teacherClass : "—") + field("الهاتف", info ? info.phone : "—") + field("البريد", info ? info.email : "—") + "</dl>"
+        : "<p class=\"od-note\">لا يوجد معلم مرتبط بهذه الحلقة، لذلك لا تظهر بيانات تواصل.</p>";
+      var schedule = (row.schedule || []).map(function (item, index) {
+        return "<tr><td>" + item.day + "</td><td>" + item.start + "</td><td>" + item.end + '</td><td><button type="button" class="od-btn" data-del-slot="' + index + '">حذف</button></td></tr>';
+      }).join("");
+      var scheduleBlock = "<h2>جدول الحلقة</h2>"
+        + (schedule ? "<table><thead><tr><th>اليوم</th><th>من</th><th>إلى</th><th>الإجراء</th></tr></thead><tbody>" + schedule + "</tbody></table>" : "<p class=\"od-note\">لا يوجد جدول بعد.</p>")
+        + '<form class="od-form" id="hl-slot-form" style="margin-top:12px"><label>اليوم<select name="day">' + mvp.week.map(function (d) { return "<option>" + d + "</option>"; }).join("") + '</select></label>'
+        + '<label>من<input name="start" type="time" required value="08:00"></label><label>إلى<input name="end" type="time" required value="10:00"></label>'
+        + '<div class="od-actions"><button type="submit" class="od-btn od-btn-primary">حفظ اليوم</button></div></form><h2 style="margin-top:16px">المعلم</h2>';
+      var actions = "";
+      if (role === "office") {
+        var options = teachers.filter(function (teacher) { return teacher.branch === row.branch; }).map(function (teacher) {
+          return '<option value="' + teacher.name + '"' + (row.teacher === teacher.name ? " selected" : "") + ">" + teacher.name + "</option>";
+        }).join("");
+        actions = '<div class="od-form"><label class="od-span">ربط المعلم<select id="hl-teacher"><option value="">لم يحدد بعد</option>' + options + "</select></label></div>"
+          + '<div class="od-actions">'
+          + '<button type="button" class="od-btn od-btn-primary" data-save-teacher="' + row.id + '">حفظ ربط المعلم</button>'
+          + '<button type="button" class="od-btn" data-edit="' + row.id + '">تعديل الحلقة</button>'
+          + '<button type="button" class="od-btn" data-toggle="' + row.id + '">' + (row.status === "نشط" ? "إيقاف الحلقة" : "إعادة تفعيل الحلقة") + "</button>"
+          + '<button type="button" class="od-btn" data-close-detail>إغلاق الملف</button></div>';
+      } else {
+        actions = '<p class="od-note">مدير النظام يطّلع على ملف الحلقة. التعديل وربط المعلم مسؤولية مكتب الفرع.</p><div class="od-actions"><button type="button" class="od-btn" data-close-detail>إغلاق الملف</button></div>';
+      }
+      box.innerHTML = "<h2>" + row.name + " — " + row.center + "</h2><dl>" + facts + "</dl>" + contact + scheduleBlock + actions + '<div class="od-confirm" id="hl-confirm" hidden></div>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function renderForm(row) {
+      var box = document.getElementById("hl-form-card");
+      box.hidden = false;
+      var centerOptions = centers.filter(function (center) { return center.branch === "طرابلس"; }).map(function (center) {
+        return '<option value="' + center.name + '"' + (row && row.center === center.name ? " selected" : "") + ">" + center.name + "</option>";
+      }).join("");
+      box.innerHTML = "<h2>" + (row ? "تعديل الحلقة" : "إضافة حلقة") + "</h2><p class=\"od-note\">الحلقة تُضاف داخل فرع طرابلس. ربط المعلم يتم بعد الحفظ من ملف الحلقة.</p>"
+        + '<form class="od-form" id="hl-form">'
+        + '<label>اسم الحلقة<input name="name" required value="' + (row ? row.name : "") + '"></label>'
+        + '<label>المركز<select name="center">' + centerOptions + "</select></label>"
+        + '<label>النوع<select name="gender"><option value="ذكور"' + (row && row.gender === "ذكور" ? " selected" : "") + '>ذكور</option><option value="إناث"' + (row && row.gender === "إناث" ? " selected" : "") + ">إناث</option></select></label>"
+        + '<label>الفترة أو التمييز<input name="shift" value="' + (row ? row.shift : "") + '"></label>'
+        + '<label>السعة المستهدفة<input name="capacity" type="number" min="1" value="' + (row ? row.capacity : "") + '"></label>'
+        + '<div class="od-span od-actions"><button type="submit" class="od-btn od-btn-primary">حفظ</button><button type="button" class="od-btn" id="hl-cancel-form">إلغاء</button></div></form>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function render() {
+      setRoleUi();
+      syncNotifyCount();
+      renderList();
+      renderDetail();
+    }
+
+    render();
+
+    ["hl-search", "hl-branch", "hl-center", "hl-gender", "hl-status", "hl-teacher-filter"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function () {
+        if (id === "hl-branch") fillCenterFilter();
+        cardFilter = "all";
+        renderList();
+      });
+      document.getElementById(id).addEventListener("change", function () {
+        if (id === "hl-branch") fillCenterFilter();
+        cardFilter = "all";
+        renderList();
+      });
+    });
+    document.getElementById("hl-clear").onclick = function () {
+      document.getElementById("hl-search").value = "";
+      document.getElementById("hl-branch").value = "all";
+      fillCenterFilter();
+      document.getElementById("hl-center").value = "all";
+      document.getElementById("hl-gender").value = "all";
+      document.getElementById("hl-status").value = "all";
+      document.getElementById("hl-teacher-filter").value = "all";
+      cardFilter = "all";
+      renderList();
+    };
+    document.getElementById("hl-add").onclick = function () {
+      if (role !== "office") return;
+      editingId = "";
+      renderForm(null);
+    };
+    document.getElementById("hl-bell").onclick = function () {
+      odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+    };
+    document.querySelectorAll('input[name="hl-role"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        role = input.value;
+        openId = "";
+        editingId = "";
+        cardFilter = "all";
+        document.getElementById("hl-form-card").hidden = true;
+        history.replaceState(null, "", pageUrl(""));
+        render();
+      });
+    });
+    document.getElementById("office-circles").addEventListener("click", function (event) {
+      var cardBtn = event.target.closest("[data-card]");
+      if (cardBtn) {
+        cardFilter = cardBtn.getAttribute("data-card");
+        if (cardFilter === "ذكور" || cardFilter === "إناث") document.getElementById("hl-gender").value = cardFilter;
+        else document.getElementById("hl-gender").value = "all";
+        document.getElementById("hl-teacher-filter").value = cardFilter === "none" ? "none" : "all";
+        renderList();
+        return;
+      }
+      var openBtn = event.target.closest("[data-open]");
+      if (openBtn) {
+        openId = openBtn.getAttribute("data-open");
+        history.replaceState(null, "", pageUrl(openId));
+        renderDetail();
+        return;
+      }
+      if (event.target.closest("[data-close-detail]")) {
+        openId = "";
+        pendingStop = "";
+        history.replaceState(null, "", pageUrl(""));
+        document.getElementById("hl-detail").hidden = true;
+        return;
+      }
+      var delSlot = event.target.closest("[data-del-slot]");
+      if (delSlot) {
+        find(openId).schedule.splice(Number(delSlot.getAttribute("data-del-slot")), 1);
+        persist(); toast("تم حذف اليوم من الجدول."); renderDetail(); return;
+      }
+      var editBtn = event.target.closest("[data-edit]");
+      if (editBtn && role === "office") {
+        editingId = editBtn.getAttribute("data-edit");
+        renderForm(find(editingId));
+        return;
+      }
+      var saveTeacher = event.target.closest("[data-save-teacher]");
+      if (saveTeacher && role === "office") {
+        var circle = find(saveTeacher.getAttribute("data-save-teacher"));
+        var picked = document.getElementById("hl-teacher").value;
+        var busy = picked && circles.filter(function (c) { return c.id !== circle.id && c.teacher === picked && c.status !== "موقوف"; })[0];
+        if (busy) { toast("هذا المعلم مرتبط بـ " + busy.name + " في " + busy.center + "."); return; }
+        if (picked !== circle.teacher) circle.since = mvp.today();
+        circle.teacher = picked;
+        persist();
+        toast("تم حفظ ربط المعلم.");
+        renderList();
+        renderDetail();
+        return;
+      }
+      var toggleBtn = event.target.closest("[data-toggle]");
+      if (toggleBtn && role === "office") {
+        pendingStop = toggleBtn.getAttribute("data-toggle");
+        var row = find(pendingStop);
+        var box = document.getElementById("hl-confirm");
+        box.hidden = false;
+        box.innerHTML = "<strong>تأكيد الإجراء</strong><p>" + (row.status === "نشط" ? "إيقاف" : "إعادة تفعيل") + " " + row.name + ".</p><div class=\"od-actions\"><button type=\"button\" class=\"od-btn od-btn-primary\" id=\"hl-yes\">تأكيد</button><button type=\"button\" class=\"od-btn\" id=\"hl-no\">إلغاء</button></div>";
+        return;
+      }
+      if (event.target.id === "hl-no") {
+        pendingStop = "";
+        document.getElementById("hl-confirm").hidden = true;
+      }
+      if (event.target.id === "hl-yes" && pendingStop) {
+        var target = find(pendingStop);
+        target.status = target.status === "نشط" ? "موقوف" : "نشط";
+        persist();
+        pendingStop = "";
+        toast(target.status === "موقوف" ? "تم إيقاف الحلقة." : "تمت إعادة تفعيل الحلقة.");
+        renderList();
+        renderDetail();
+        return;
+      }
+      if (event.target.id === "hl-cancel-form") {
+        document.getElementById("hl-form-card").hidden = true;
+        editingId = "";
+        return;
+      }
+      var nav = event.target.closest("[data-nav]");
+      if (!nav) return;
+      var targetNav = nav.getAttribute("data-nav");
+      if (targetNav === "dashboard") odPreviewGo("office-dashboard-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "notifications") odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "centers") odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "circles") odPreviewGo(pageUrl(""));
+      else if (targetNav === "khatm") odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "users") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "teachers") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "supervisors") odPreviewGo("office-supervisors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "inspectors") odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "assignments") odPreviewGo("office-assignments-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "requests") odPreviewGo("office-requests-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "transfers") odPreviewGo("office-transfers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "visits") odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "criteria") odPreviewGo("office-criteria-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "evaluations") odPreviewGo("office-evaluations-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "courses") odPreviewGo("office-courses-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "competitions") odPreviewGo("office-competitions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "schedules") odPreviewGo("office-schedules-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "exceptions") odPreviewGo("office-exceptions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "attendance") odPreviewGo("office-attendance-preview.html?role=" + encodeURIComponent(role));
+      else toast("هذه الصفحة ستُراجع لاحقاً.");
+    });
+    document.getElementById("office-circles").addEventListener("submit", function (event) {
+      if (event.target.id === "hl-slot-form") {
+        event.preventDefault();
+        var f = new FormData(event.target), c = find(openId);
+        var slot = { day: f.get("day"), start: f.get("start"), end: f.get("end") };
+        var prev = (c.schedule || []).filter(function (s) { return s.day === slot.day; })[0];
+        slot.since = prev ? (prev.since || "") : mvp.today();
+        if (slot.end <= slot.start) { toast("وقت النهاية يجب أن يكون بعد وقت البداية."); return; }
+        c.schedule = (c.schedule || []).filter(function (s) { return s.day !== slot.day; }).concat([slot]).sort(function (a, b) { return mvp.week.indexOf(a.day) - mvp.week.indexOf(b.day); });
+        persist(); toast("تم حفظ الجدول."); renderDetail(); return;
+      }
+      if (event.target.id !== "hl-form" || role !== "office") return;
+      event.preventDefault();
+      var data = new FormData(event.target);
+      var name = String(data.get("name") || "").trim();
+      if (!name) { toast("أدخل اسم الحلقة."); return; }
+      if (editingId) {
+        var row = find(editingId);
+        mvp.renameIn("circle", row.name, name, row.center);
+        row.name = name;
+        row.center = String(data.get("center") || "");
+        row.gender = String(data.get("gender") || "ذكور");
+        row.shift = String(data.get("shift") || "").trim();
+        row.capacity = String(data.get("capacity") || "").trim();
+        persist();
+        toast("تم حفظ تعديل الحلقة.");
+      } else {
+        var id = "h" + Date.now();
+        circles.push({
+          id: id, code: "CIR-" + String(circles.length + 1).padStart(2, "0"), name: name,
+          center: String(data.get("center") || ""), branch: "طرابلس", gender: String(data.get("gender") || "ذكور"),
+          shift: String(data.get("shift") || "").trim(), capacity: String(data.get("capacity") || "").trim(),
+          teacher: "", status: "نشط", memorizers: 0, khatmeen: 0, schedule: []
+        });
+        persist();
+        openId = id;
+        history.replaceState(null, "", pageUrl(openId));
+        toast("تمت إضافة الحلقة.");
+      }
+      document.getElementById("hl-form-card").hidden = true;
+      editingId = "";
+      renderList();
+      renderDetail();
+    });
+  })();
+</script>
+<script src="../js/preview-session.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

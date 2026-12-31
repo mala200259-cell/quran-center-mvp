@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var hash = location.hash || "";
+      var prefix = "#od-preview-sync=";
+      if (hash.indexOf(prefix) !== 0) return;
+      try {
+        var payload = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+        Object.keys(payload).forEach(function (key) {
+          if (key.indexOf("mvp-") === 0 && payload[key] != null) {
+            localStorage.setItem(key, payload[key]);
+          }
+        });
+      } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المستخدمون</title>
+  <style>
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6F8; color: #080F16; overflow: hidden; }
+    #office-users {
+      --od-dark: #080F16; --od-accent: #106B88; --od-bg: #F4F6F8; --od-surface: #FFFFFF; --od-ink: #080F16; --od-muted: #5C6770; --od-line: #E2E7EB;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden; direction: rtl;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 14px; line-height: 1.6; background: var(--od-bg); color: var(--od-ink);
+    }
+    #office-users [hidden] { display: none !important; }
+    #office-users .od-sitehead {
+      position: relative; display: flex; justify-content: space-between; align-items: center; gap: 28px; min-height: 158px; padding: 8px 24px; overflow: hidden;
+      background-color: var(--od-dark); background-image: url("../assets/office-pattern.png?v=44"); background-repeat: repeat-x; background-size: auto 100%; background-position: left center; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #office-users .od-sitehead::before {
+      content: ""; position: absolute; inset: -20% -10%;
+      background: radial-gradient(ellipse 38% 90% at 20% 50%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 32% 80% at 76% 42%, rgba(255, 255, 255, 0.06), transparent 70%);
+      animation: od-head-drift 18s ease-in-out infinite alternate; pointer-events: none; z-index: 0;
+    }
+    #office-users .od-head-mark { position: absolute; left: calc(50% - 36px); top: 50%; z-index: 1; height: 112px; width: auto; transform: translate(-50%, -50%); opacity: 0.2; pointer-events: none; }
+    #office-users .od-logo, #office-users .od-sitehead-meta { position: relative; z-index: 2; }
+    @keyframes od-head-drift { from { transform: translateX(3%); } to { transform: translateX(-3%); } }
+    @keyframes od-side-drift { from { background-position: 72% 0%, 18% 100%; } to { background-position: 28% 0%, 72% 100%; } }
+    @media (prefers-reduced-motion: reduce) { #office-users .od-sitehead::before, #office-users .od-sidebar { animation: none; } }
+    #office-users .od-logo { display: block; height: 142px; width: auto; max-width: min(760px, 68vw); object-fit: contain; object-position: right center; }
+    #office-users .od-sitehead-meta { display: flex; gap: 14px; align-items: center; margin-inline-start: auto; color: #FFFFFF; }
+    #office-users .od-identity { display: flex; align-items: center; gap: 10px; max-width: min(240px, 28vw); }
+    #office-users .od-identity-text { min-width: 0; }
+    #office-users .od-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-users .od-user, #office-users .od-role { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+    #office-users .od-user { font-weight: 600; }
+    #office-users .od-role { color: #C5CED4; font-size: 12px; }
+    #office-users .od-scope { padding-inline: 14px; border-inline-start: 1px solid rgba(255,255,255,0.16); color: #E7EEF2; font-size: 13px; white-space: nowrap; }
+    #office-users .od-notify { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; background: transparent; color: #FFFFFF; cursor: pointer; }
+    #office-users .od-notify svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #office-users .od-notify:hover { background: rgba(255,255,255,0.08); }
+    #office-users .od-notify-count { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--od-accent); color: #FFFFFF; font-size: 10px; font-weight: 700; }
+    #office-users .od-preview-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--od-surface); border-bottom: 1px solid var(--od-line); color: var(--od-muted); font-size: 13px; min-height: 59px; box-sizing: border-box; }
+    #office-users .od-preview-group, #office-users .od-role-switch { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #office-users .od-role-switch label { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border: 1px solid var(--od-line); border-radius: 6px; background: var(--od-bg); color: var(--od-ink); cursor: pointer; white-space: nowrap; }
+    #office-users .od-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
+    #office-users .od-sidebar {
+      background-color: var(--od-dark);
+      background-image: radial-gradient(ellipse 90% 42% at 50% 16%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 80% 38% at 42% 82%, rgba(255, 255, 255, 0.06), transparent 70%);
+      background-repeat: no-repeat; background-size: 170% 100%, 160% 100%; animation: od-side-drift 18s ease-in-out infinite alternate;
+      color: #FFFFFF; padding: 16px 12px 22px; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent;
+    }
+    #office-users .od-sidebar::-webkit-scrollbar { width: 8px; }
+    #office-users .od-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 8px; }
+    #office-users .od-brand { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; padding: 2px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #office-users .od-brand strong { font-size: 15px; font-weight: 600; }
+    #office-users .od-brand span, #office-users .od-nav-group { color: #C5CED4; font-size: 12px; }
+    #office-users .od-nav-group { margin: 16px 10px 6px; color: #9AABBB; font-size: 11px; font-weight: 600; }
+    #office-users .od-nav-item { display: block; width: 100%; text-align: right; border: 0; background: transparent; color: #E7EEF2; padding: 9px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+    #office-users .od-nav-item.is-active { background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-users .od-nav-item:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+    #office-users .od-nav-item.is-active:hover { background: var(--od-accent); }
+    #office-users .od-main { padding: 16px 18px 24px; overflow: auto; min-width: 0; }
+    #office-users .od-banner, #office-users .od-card { background: var(--od-surface); border: 1px solid var(--od-line); border-radius: 8px; padding: 14px 16px; }
+    #office-users .od-banner { margin-bottom: 14px; color: var(--od-muted); }
+    #office-users h1 { margin: 0 0 6px; font-size: 28px; }
+    #office-users h2 { margin: 0 0 10px; font-size: 18px; }
+    #office-users .od-lead { margin: 0 0 8px; color: var(--od-muted); }
+    #office-users .od-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    #office-users .od-toolbar label, #office-users .od-form label { display: flex; flex-direction: column; gap: 4px; color: var(--od-muted); font-size: 12px; }
+    #office-users .od-toolbar input, #office-users .od-toolbar select, #office-users .od-form input, #office-users .od-form select { min-width: 180px; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; color: var(--od-ink); background: #FFFFFF; }
+    #office-users .od-card { margin-bottom: 14px; }
+    #office-users #us-table, #office-users #us-detail { overflow-x: auto; }
+    #office-users table { width: 100%; border-collapse: collapse; }
+    #office-users th, #office-users td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--od-line); white-space: normal; vertical-align: middle; }
+    #office-users #us-table th:last-child, #office-users #us-table td:last-child { width: 1%; white-space: nowrap; padding-inline: 10px; }
+    #office-users th { color: var(--od-muted); background: var(--od-bg); }
+    #office-users .od-btn { box-sizing: border-box; border: 1px solid var(--od-line); background: #FFFFFF; color: var(--od-ink); border-radius: 6px; padding: 8px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
+    #office-users #us-table .od-btn { display: inline-block; }
+    #office-users .od-btn:hover { border-color: var(--od-accent); color: var(--od-accent); }
+    #office-users .od-btn-primary { background: var(--od-accent); color: #FFFFFF; border-color: var(--od-accent); }
+    #office-users .od-btn-primary:hover { background: #0E5F78; color: #FFFFFF; }
+    #office-users .od-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    #office-users dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; margin: 0 0 16px; }
+    #office-users dt { color: var(--od-muted); }
+    #office-users dd { margin: 0; }
+    #office-users .od-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    #office-users .od-form .od-span { grid-column: 1 / -1; }
+    #office-users .od-confirm { margin-top: 14px; padding: 12px; background: var(--od-bg); border-radius: 6px; }
+    #office-users .od-empty { padding: 28px 16px; color: var(--od-muted); text-align: center; }
+    #office-users .od-note { margin: 0 0 12px; color: var(--od-muted); }
+    #office-users .od-census { margin-bottom: 14px; }
+    #office-users .od-census-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+    #office-users .od-census-head h2 { margin: 0; }
+    #office-users .od-census-head span { color: var(--od-muted); font-size: 12px; }
+    #office-users .od-census-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    #office-users .od-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: right; border: 1px solid var(--od-line); border-radius: 8px; background: #F7F9FA; color: var(--od-ink); padding: 14px 16px; cursor: pointer; font: inherit; }
+    #office-users .od-stat:hover { background: #F7FBFC; border-color: var(--od-accent); }
+    #office-users .od-stat.is-active { border-color: var(--od-accent); background: #FFFFFF; }
+    #office-users .od-stat span { color: var(--od-muted); }
+    #office-users .od-stat strong { font-size: 28px; line-height: 1.2; }
+    #office-users .od-stat em { color: var(--od-muted); font-style: normal; font-size: 12px; }
+    #office-users .od-split { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--od-line); width: 100%; }
+    #office-users .od-split span { color: var(--od-muted); font-size: 12px; }
+    #office-users .od-split b { color: var(--od-ink); font-weight: 600; }
+    #office-users .od-toast { position: fixed; left: 18px; bottom: 18px; background: var(--od-dark); color: #FFFFFF; border-radius: 8px; padding: 12px 14px; }
+    @media (max-width: 1100px) {
+      #office-users .od-shell { grid-template-columns: 188px minmax(0, 1fr); }
+      #office-users .od-sitehead { min-height: 116px; padding: 8px 16px; gap: 12px; }
+      #office-users .od-logo { height: 96px; max-width: min(340px, 42vw); }
+      #office-users .od-head-mark { left: calc(50% - 18px); height: 84px; }
+      #office-users .od-identity { max-width: min(180px, 36vw); }
+      #office-users .od-form, #office-users .od-census-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      #office-users .od-scope { display: none; }
+      #office-users .od-logo { height: 78px; max-width: min(250px, 40vw); }
+      #office-users .od-sitehead { min-height: 96px; }
+      #office-users .od-head-mark { left: 50%; height: 68px; opacity: 0.16; }
+    }
+    .od-preview-bar, .od-notify { display: none !important; }
+    #office-users .od-headrow { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<div id="office-users" dir="rtl" lang="ar">
+  <header class="od-sitehead">
+    <img class="od-head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+    <img class="od-logo" src="../assets/office-logo-transparent.png" alt="الهيئة العامة للأوقاف والشؤون الإسلامية — إدارة شؤون القرآن الكريم والسنة النبوية">
+    <div class="od-sitehead-meta">
+      <div class="od-identity">
+        <span class="od-avatar" id="us-avatar">س</span>
+        <div class="od-identity-text">
+          <strong class="od-user" id="us-user">سارة الفيتوري</strong>
+          <span class="od-role" id="us-role">مدير المكتب</span>
+        </div>
+      </div>
+      <span class="od-scope" id="us-scope">فرع طرابلس</span>
+      <button type="button" class="od-notify" id="us-bell" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 9.2a5.6 5.6 0 0 1 11.2 0c0 4.1 1.2 5.4 1.2 5.4H5.2s1.2-1.3 1.2-5.4Z"></path><path d="M10 18.2a2 2 0 0 0 4 0"></path></svg>
+        <span class="od-notify-count" id="us-count">3</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="od-preview-bar">
+    <div class="od-preview-group">
+      <span>معاينة حسب الصلاحية</span>
+      <div class="od-role-switch" role="radiogroup" aria-label="اختيار صلاحية العرض">
+        <label><input type="radio" name="us-role" value="admin"> مدير النظام</label>
+        <label><input type="radio" name="us-role" value="office" checked> مدير المكتب</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="od-shell">
+    <aside class="od-sidebar" aria-label="القائمة الجانبية">
+      <div class="od-brand">
+        <strong id="us-brand">موقع المكتب</strong>
+        <span id="us-brand-scope">فرع طرابلس</span>
+      </div>
+      <nav>
+        <p class="od-nav-group">الرئيسية</p>
+        <button type="button" class="od-nav-item" data-nav="dashboard">لوحة المتابعة</button>
+        <div id="us-admin-nav" hidden>
+          <p class="od-nav-group">الإدارة العليا</p>
+        </div>
+        <p class="od-nav-group">الهيكل</p>
+        <button type="button" class="od-nav-item" data-nav="centers">المراكز</button>
+        <button type="button" class="od-nav-item" data-nav="circles">الحلقات</button>
+        <p class="od-nav-group">الكادر</p>
+        <button type="button" class="od-nav-item is-active" data-nav="users">المستخدمون</button>
+        <button type="button" class="od-nav-item" data-nav="supervisors">المشرفون</button>
+        <p class="od-nav-group">الدوام والاعتماد</p>
+        <button type="button" class="od-nav-item" data-nav="attendance">الحضور</button>
+        <button type="button" class="od-nav-item" data-nav="requests">طلبات الإجازة</button>
+        <p class="od-nav-group">الميدان</p>
+        <button type="button" class="od-nav-item" data-nav="visits">الزيارات</button>
+        <p class="od-nav-group">الحساب</p>
+        <button type="button" class="od-nav-item" data-mvp-logout>تسجيل الخروج</button>
+      </nav>
+    </aside>
+
+    <main class="od-main">
+      <p class="od-banner">أنشئ حسابات المعلمين والمشرفين من هنا. التعديل والإيقاف وإعادة كلمة المرور من ملف المستخدم.</p>
+      <div class="od-headrow"><div><h1>المستخدمون</h1><p class="od-lead" id="us-lead"></p></div><button type="button" class="od-btn od-btn-primary" id="us-add">إضافة حساب</button></div>
+
+      <section class="od-card" id="us-form-card" hidden></section>
+      <section class="od-card" id="us-detail" hidden></section>
+      <section class="od-census" id="us-census" aria-label="أعداد المستخدمين"></section>
+
+      <div class="od-toolbar">
+        <label>بحث<input id="us-search" type="search" placeholder="الاسم أو الرمز أو الهاتف"></label>
+        <label id="us-branch-wrap">الفرع
+          <select id="us-branch">
+            <option value="all">كل الفروع</option>
+            <option value="طرابلس">طرابلس</option>
+            <option value="بنغازي">بنغازي</option>
+            <option value="مصراتة">مصراتة</option>
+            <option value="الزاوية">الزاوية</option>
+          </select>
+        </label>
+        <label>الدور
+          <select id="us-role-filter">
+            <option value="all">كل الأدوار</option>
+            <option value="مدير النظام">مدير النظام</option>
+            <option value="مدير المكتب">مدير المكتب</option>
+            <option value="معلم">معلم</option>
+            <option value="مشرف">مشرف</option>
+            <option value="مفتش">مفتش</option>
+          </select>
+        </label>
+        <label>الحالة
+          <select id="us-status">
+            <option value="all">كل الحالات</option>
+            <option value="نشط">نشط</option>
+            <option value="موقوف">موقوف</option>
+          </select>
+        </label>
+        <button type="button" class="od-btn" id="us-clear">إزالة الفلاتر</button>
+      </div>
+
+      <section class="od-card" id="us-table"></section>
+    </main>
+  </div>
+  <div class="od-toast" id="us-toast" hidden role="status"></div>
+</div>
+<script src="../js/mvp-data.js"></script>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var role = "office";
+    var openId = params.get("id") || "";
+    var editingId = "";
+    var pendingStop = "";
+    var pendingReset = "";
+    var cardFilter = params.get("filter") || "all";
+    if (cardFilter !== "all") document.getElementById("us-role-filter").value = cardFilter;
+
+    var users = [
+      { id: "u0", code: "USR-ADM-01", name: "أحمد المبروك", nationalId: "119800000001", phone: "0910000001", email: "admin@example.local", role: "مدير النظام", roleKey: "Admin", gender: "ذكر", branch: "", attendance: "", status: "نشط", work: "" },
+      { id: "u1", code: "USR-TIP-01", name: "سارة الفيتوري", nationalId: "119800000101", phone: "0910000100", email: "s.fitouri@example.local", role: "مدير المكتب", roleKey: "Branch_Manager", gender: "أنثى", branch: "طرابلس", attendance: "", status: "نشط", work: "" },
+      { id: "u2", code: "USR-TIP-02", name: "محمد الفيتوري", nationalId: "119800000102", phone: "0910000101", email: "m.fitouri@example.local", role: "معلم", roleKey: "Teacher", gender: "ذكر", branch: "طرابلس", attendance: "رقمي", teacherClass: "مصنف", status: "نشط", work: "حلقة الفجر — مركز النور", circleId: "h1" },
+      { id: "u3", code: "USR-TIP-03", name: "فاطمة علي", nationalId: "119800000103", phone: "0910000102", email: "f.ali@example.local", role: "معلم", roleKey: "Teacher", gender: "أنثى", branch: "طرابلس", attendance: "رقمي", teacherClass: "مكافأة", status: "نشط", work: "حلقة النور — مركز اليقين", circleId: "h5" },
+      { id: "u4", code: "USR-TIP-04", name: "يوسف حسن", nationalId: "119800000104", phone: "0910000103", email: "y.hassan@example.local", role: "معلم", roleKey: "Teacher", gender: "ذكر", branch: "طرابلس", attendance: "رقمي", teacherClass: "مصنف", status: "نشط", work: "حلقة الفتح — مركز الفتح", circleId: "h8" },
+      { id: "u5", code: "USR-TIP-05", name: "هدى المبروك", nationalId: "119800000105", phone: "0910000104", email: "h.mabrouk@example.local", role: "معلم", roleKey: "Teacher", gender: "أنثى", branch: "طرابلس", attendance: "رقمي", teacherClass: "مكافأة", status: "نشط", work: "حلقة اليقين — مركز اليقين", circleId: "h6" },
+      { id: "u6", code: "USR-TIP-06", name: "سالم الورفلي", nationalId: "119800000106", phone: "0910000105", email: "s.warfalli@example.local", role: "معلم", roleKey: "Teacher", gender: "ذكر", branch: "طرابلس", attendance: "رقمي", teacherClass: "مصنف", status: "نشط", work: "حلقة العصر — مركز النور", circleId: "h2" },
+      { id: "u7", code: "USR-TIP-07", name: "أحمد سالم", nationalId: "119800000107", phone: "0910000111", email: "a.salem@example.local", role: "مشرف", roleKey: "Supervisor_Male", gender: "ذكر", branch: "طرابلس", attendance: "", status: "نشط", work: "مركز النور — إشراف الذكور" },
+      { id: "u8", code: "USR-TIP-08", name: "مريم علي", nationalId: "119800000108", phone: "0910000112", email: "m.ali@example.local", role: "مشرف", roleKey: "Supervisor_Female", gender: "أنثى", branch: "طرابلس", attendance: "", status: "نشط", work: "مركز اليقين — إشراف الإناث" },
+      { id: "u9", code: "USR-TIP-09", name: "علي الفيتوري", nationalId: "119800000109", phone: "0910000121", email: "a.fitouri@example.local", role: "مفتش", roleKey: "Inspector_Male", gender: "ذكر", branch: "طرابلس", attendance: "", status: "نشط", work: "مركز النور — تفتيش الذكور" },
+      { id: "u10", code: "USR-TIP-10", name: "نادية حسن", nationalId: "119800000110", phone: "0910000122", email: "n.hassan@example.local", role: "مفتش", roleKey: "Inspector_Female", gender: "أنثى", branch: "طرابلس", attendance: "", status: "نشط", work: "مركز اليقين — تفتيش الإناث" },
+      { id: "u11", code: "USR-TIP-11", name: "عمر الساعدي", nationalId: "119800000111", phone: "0910000131", email: "o.saadi@example.local", role: "معلم", roleKey: "Teacher", gender: "ذكر", branch: "طرابلس", attendance: "رقمي", teacherClass: "مصنف", status: "موقوف", work: "لا توجد حلقة مرتبطة" },
+      { id: "u12", code: "USR-BEN-01", name: "خالد منصور", nationalId: "119800000201", phone: "0910000200", email: "k.mansour@example.local", role: "مدير المكتب", roleKey: "Branch_Manager", gender: "ذكر", branch: "بنغازي", attendance: "", status: "نشط", work: "" },
+      { id: "u13", code: "USR-BEN-02", name: "عائشة المبروك", nationalId: "119800000202", phone: "0910000107", email: "a.mabrouk@example.local", role: "معلم", roleKey: "Teacher", gender: "أنثى", branch: "بنغازي", attendance: "رقمي", teacherClass: "مكافأة", status: "نشط", work: "حلقة الهدى — مركز الهدى", circleId: "h11" },
+      { id: "u14", code: "USR-BEN-03", name: "علي حسن", nationalId: "119800000203", phone: "0910000211", email: "ali.hassan@example.local", role: "مشرف", roleKey: "Supervisor_Male", gender: "ذكر", branch: "بنغازي", attendance: "", status: "نشط", work: "مركز الهدى — إشراف الذكور" },
+      { id: "u15", code: "USR-BEN-04", name: "حسن عمر", nationalId: "119800000204", phone: "0910000221", email: "h.omar@example.local", role: "مفتش", roleKey: "Inspector_Male", gender: "ذكر", branch: "بنغازي", attendance: "", status: "نشط", work: "مركز الهدى — تفتيش الذكور" },
+      { id: "u16", code: "USR-MIS-01", name: "منى الزروق", nationalId: "119800000301", phone: "0910000300", email: "m.zarrouk@example.local", role: "مدير المكتب", roleKey: "Branch_Manager", gender: "أنثى", branch: "مصراتة", attendance: "", status: "نشط", work: "" },
+      { id: "u17", code: "USR-MIS-02", name: "خالد سالم", nationalId: "119800000302", phone: "0910000106", email: "k.salem@example.local", role: "معلم", roleKey: "Teacher", gender: "ذكر", branch: "مصراتة", attendance: "رقمي", teacherClass: "مصنف", status: "نشط", work: "حلقة الفرقان — مركز الفرقان", circleId: "h12" },
+      { id: "u18", code: "USR-MIS-03", name: "سارة عمر", nationalId: "119800000303", phone: "0910000311", email: "s.omar@example.local", role: "مشرف", roleKey: "Supervisor_Female", gender: "أنثى", branch: "مصراتة", attendance: "", status: "نشط", work: "مركز الفرقان — إشراف الإناث" },
+      { id: "u19", code: "USR-MIS-04", name: "منى سالم", nationalId: "119800000304", phone: "0910000321", email: "mona.salem@example.local", role: "مفتش", roleKey: "Inspector_Female", gender: "أنثى", branch: "مصراتة", attendance: "", status: "نشط", work: "مركز الفرقان — تفتيش الإناث" },
+      { id: "u20", code: "USR-ZAW-01", name: "يوسف المبروك", nationalId: "119800000401", phone: "0910000400", email: "y.mabrouk@example.local", role: "مدير المكتب", roleKey: "Branch_Manager", gender: "ذكر", branch: "الزاوية", attendance: "", status: "نشط", work: "" },
+      { id: "u21", code: "USR-ZAW-02", name: "سالم حسن", nationalId: "119800000402", phone: "0910000108", email: "s.hassan@example.local", role: "معلم", roleKey: "Teacher", gender: "ذكر", branch: "الزاوية", attendance: "رقمي", teacherClass: "مكافأة", status: "نشط", work: "حلقة الفتح — مركز الفتح", circleId: "h13" }
+    ];
+
+    function saved() { try { return JSON.parse(localStorage.getItem("mvp-users") || "null"); } catch (e) { return null; } }
+    function persist() { localStorage.setItem("mvp-users", JSON.stringify(users)); }
+    var seedUsers = users.slice();
+    var stored = saved();
+    if (stored && stored.length) users = stored;
+    users = users.map(function (row) {
+      if (row.gender === "ذكر" || row.gender === "أنثى") return row;
+      var seed = seedUsers.filter(function (item) { return item.id === row.id; })[0];
+      if (seed && seed.gender) return Object.assign({}, row, { gender: seed.gender });
+      if ((row.roleKey || "").indexOf("Female") !== -1) return Object.assign({}, row, { gender: "أنثى" });
+      if ((row.roleKey || "").indexOf("Male") !== -1) return Object.assign({}, row, { gender: "ذكر" });
+      return row;
+    });
+    try {
+      var created = JSON.parse(localStorage.getItem("mvp-created-users") || "[]");
+      created.forEach(function (user) {
+        var index = -1;
+        users.forEach(function (row, i) {
+          if (row.id === user.id || (row.name === user.name && row.branch === user.branch)) index = i;
+        });
+        if (index === -1) users.push(user);
+        else users[index] = Object.assign({}, users[index], user, { id: users[index].id, code: users[index].code || user.code, work: users[index].work || user.work, circleId: users[index].circleId });
+      });
+    } catch (e) {}
+    var extras = {};
+    function riwayahLabel(value) {
+      if (value === "Qaloun") return "قالون";
+      if (value === "Hafs") return "حفص";
+      if (value === "Warsh") return "ورش";
+      if (value === "Other") return "أخرى";
+      return value || "";
+    }
+    function scopeLabel(value) {
+      if (value === "Full") return "حفظ كامل";
+      if (value === "Half") return "نصف القرآن";
+      if (value === "Quarter") return "ربع القرآن";
+      if (value === "غير مجاز") return "";
+      return value || "";
+    }
+    users = users.map(function (row) {
+      var extra = extras[row.id] || {};
+      var work = {};
+      try {
+        var savedWork = JSON.parse(localStorage.getItem("mvp-teacher-work") || "[]").filter(function (item) { return item.id === row.id || (item.name === row.name && item.branch === row.branch); })[0];
+        if (savedWork) work = savedWork;
+      } catch (e) {}
+      return Object.assign({}, extra, row, work, {
+        mustChangePassword: row.mustChangePassword || work.mustChangePassword || extra.mustChangePassword || "لا",
+        profileCompleted: row.profileCompleted || work.profileCompleted || extra.profileCompleted || "مكتمل",
+        bankName: row.bankName || work.bankName || extra.bankName || "",
+        bankBranch: row.bankBranch || work.bankBranch || extra.bankBranch || "",
+        accountNumber: row.accountNumber || work.accountNumber || extra.accountNumber || "",
+        iban: row.iban || work.iban || extra.iban || "",
+        bankPrimary: row.bankPrimary || work.bankPrimary || extra.bankPrimary || "",
+        riwayah: riwayahLabel(row.riwayah || work.riwayah || extra.riwayah || ""),
+        scope: scopeLabel(row.scope || work.scope || extra.scope || ""),
+        ijazah: row.ijazah || work.ijazah || extra.ijazah || ((row.scope || work.scope || extra.scope) === "غير مجاز" || (row.scope || work.scope) === "Non_Certified" ? "غير مجاز" : "مجاز"),
+        issuer: row.issuer || work.issuer || extra.issuer || "",
+        issueDate: row.issueDate || work.issueDate || extra.issueDate || "",
+        certificateRef: row.certificateRef || work.certificateRef || extra.certificateRef || "",
+        certNotes: row.certNotes || work.certNotes || extra.certNotes || "",
+        certs: work.certs || row.certs || extra.certs || [],
+        teacherClass: row.teacherClass || work.teacherClass || extra.teacherClass || "",
+        attendance: row.attendance
+      });
+    });
+    try {
+      var teacherProfile = JSON.parse(localStorage.getItem("mvp-app-teacher-profile") || "null");
+      if (teacherProfile) {
+        users = users.map(function (row) {
+          return row.id === "u2" ? Object.assign({}, row, { phone: teacherProfile.phone || row.phone, email: teacherProfile.email || row.email }) : row;
+        });
+      }
+      users = users.map(function (row) {
+        var fieldProfile = JSON.parse(localStorage.getItem("mvp-app-field-profile-" + row.id) || "null");
+        return fieldProfile ? Object.assign({}, row, { phone: fieldProfile.phone || row.phone, email: fieldProfile.email || row.email }) : row;
+      });
+    } catch (e) {}
+    function certsOf(row) {
+      if (row.certs && row.certs.length) return row.certs;
+      if (!row.riwayah) return [];
+      return [{ riwayah: row.riwayah, scope: row.scope, ijazah: row.ijazah, issuer: row.issuer, issueDate: row.issueDate, certificateRef: row.certificateRef, certNotes: row.certNotes }];
+    }
+    function certTable(row) {
+      var certs = certsOf(row);
+      if (!certs.length) return "<p class=\"od-note\">لا توجد روايات مسجّلة بعد.</p>";
+      var body = certs.map(function (cert) {
+        return "<tr><td>" + riwayahLabel(cert.riwayah) + "</td><td>" + scopeLabel(cert.scope) + "</td><td>" + (cert.ijazah || "—") + "</td><td>" + (cert.issuer || "—") + "</td><td>" + (cert.issueDate || "—") + "</td><td>" + (cert.certificateRef || "—") + "</td><td>" + (cert.certNotes || "—") + "</td></tr>";
+      }).join("");
+      return "<h2>الحفظ والروايات</h2><p class=\"od-note\">المعلم قد تكون له أكثر من رواية. التصحيح يتم من ملف المعلم.</p><table><thead><tr><th>الرواية أو القراءة</th><th>نطاق الحفظ</th><th>الإجازة</th><th>الجهة المانحة أو الشيخ</th><th>تاريخ الإجازة</th><th>رقم الشهادة</th><th>ملاحظات الشهادة</th></tr></thead><tbody>" + body + "</tbody></table>";
+    }
+
+    try {
+      var placements = JSON.parse(localStorage.getItem("mvp-placements") || "{}");
+      users.forEach(function (row) {
+        if (!placements[row.id]) return;
+        row.branch = placements[row.id].branch || row.branch;
+        row.circleId = "";
+        row.work = row.role === "معلم" ? "لم تُربط حلقة بعد — " + (placements[row.id].center || "") : (placements[row.id].center || row.work);
+      });
+    } catch (e) {}
+    function attendanceMode(value, isTeacher) {
+      if (!isTeacher) return value || "";
+      if (value === "تقليدي") return "تقليدي";
+      return "رقمي";
+    }
+    users = users.map(function (row) {
+      var teacher = row.roleKey === "Teacher" || row.role === "معلم";
+      return Object.assign({}, row, { attendance: attendanceMode(row.attendance, teacher) });
+    });
+    users.forEach(function (row) {
+      if (row.role === "معلم") {
+        var c = mvp.circleOf(row);
+        row.circleId = c ? c.id : "";
+        row.work = c ? c.name + " — " + c.center : "لا توجد حلقة مرتبطة";
+      } else if (row.role === "مشرف") {
+        var names = mvp.get("supervisor-assignments").filter(function (a) { return a.supervisorId === row.id && a.status === "نشط"; }).map(function (a) { return (mvp.byId("centers", a.centerId) || {}).name; });
+        row.work = names.length ? names.join("، ") : "لا يوجد مركز معيّن";
+      }
+    });
+    persist();
+    function scoped() {
+      if (role === "office") return users.filter(function (row) { return row.branch === "طرابلس"; });
+      return users;
+    }
+    function find(id) {
+      var row = scoped().filter(function (item) { return item.id === id; })[0];
+      if (row) return row;
+      try {
+        var created = JSON.parse(localStorage.getItem("mvp-created-users") || "[]").filter(function (item) { return item.id === id; })[0];
+        if (!created) return null;
+        return scoped().filter(function (item) { return item.name === created.name && item.branch === created.branch; })[0] || created;
+      } catch (e) { return null; }
+    }
+    function toast(text) {
+      var el = document.getElementById("us-toast");
+      el.hidden = false; el.textContent = text;
+      setTimeout(function () { el.hidden = true; }, 2800);
+    }
+    function field(label, value) { return "<dt>" + label + "</dt><dd>" + (value || "—") + "</dd>"; }
+    function pageUrl(id) {
+      var url = "office-users-preview.html?role=" + encodeURIComponent(role);
+      if (id) url += "&id=" + encodeURIComponent(id);
+      return url;
+    }
+    function rolePage(row) {
+      if (row.roleKey === "Teacher") return "";
+      if (row.roleKey.indexOf("Supervisor") === 0) return "صفحة المشرفين";
+      if (row.roleKey.indexOf("Inspector") === 0) return "صفحة المفتشين";
+      return "";
+    }
+    function syncNotifyCount() {
+      var defaults = role === "admin" ? { n5: true, n6: true, n7: true, n8: false } : { n1: true, n2: true, n3: true, n4: false };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem("mvp-notifications") || "{}"); } catch (e) { map = {}; }
+      var count = 0;
+      Object.keys(defaults).forEach(function (id) {
+        var unread = defaults[id];
+        if (map[id] === 1) unread = false;
+        if (map[id] === 0) unread = true;
+        if (unread) count += 1;
+      });
+      var badge = document.getElementById("us-count");
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      document.getElementById("us-bell").setAttribute("aria-label", count ? "الإشعارات، " + count + " غير مقروءة" : "الإشعارات");
+    }
+    function setRoleUi() {
+      var admin = role === "admin";
+      document.getElementById("us-avatar").textContent = admin ? "أ" : "س";
+      document.getElementById("us-user").textContent = admin ? "أحمد المبروك" : "سارة الفيتوري";
+      document.getElementById("us-role").textContent = admin ? "مدير النظام" : "مدير المكتب";
+      document.getElementById("us-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("us-brand").textContent = admin ? "إدارة النظام" : "موقع المكتب";
+      document.getElementById("us-brand-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("us-admin-nav").hidden = !admin;
+      document.getElementById("us-branch-wrap").hidden = !admin;
+      document.getElementById("us-lead").textContent = admin
+        ? "اطّلع على حسابات كل الفروع. التعديل والإيقاف مسؤولية مكتب الفرع."
+        : "أضف حسابات المعلمين والمشرفين، وافتح الملف لتعديل البيانات أو إيقاف الحساب.";
+      document.querySelector('input[name="us-role"][value="' + role + '"]').checked = true;
+      var roleFilter = document.getElementById("us-role-filter");
+      var currentRole = roleFilter.value || "all";
+      roleFilter.innerHTML = '<option value="all">كل الأدوار</option>'
+        + (admin ? '<option value="مدير النظام">مدير النظام</option>' : "")
+        + '<option value="مدير المكتب">مدير المكتب</option><option value="معلم">معلم</option><option value="مشرف">مشرف</option>';
+      roleFilter.value = [].some.call(roleFilter.options, function (opt) { return opt.value === currentRole; }) ? currentRole : "all";
+    }
+    function censusRows() {
+      var branch = document.getElementById("us-branch").value;
+      return scoped().filter(function (row) {
+        if (role === "admin" && branch !== "all" && row.branch !== branch) return false;
+        return true;
+      });
+    }
+    function genderOf(row) {
+      if (row.gender === "ذكر" || row.gender === "أنثى") return row.gender;
+      if ((row.roleKey || "").indexOf("Female") !== -1) return "أنثى";
+      if ((row.roleKey || "").indexOf("Male") !== -1) return "ذكر";
+      return "";
+    }
+    function roleCount(rows, roleName) {
+      return rows.filter(function (row) { return row.role === roleName; });
+    }
+    function genderSplit(rows) {
+      var males = rows.filter(function (row) { return genderOf(row) === "ذكر"; }).length;
+      var females = rows.filter(function (row) { return genderOf(row) === "أنثى"; }).length;
+      return '<span class="od-split"><span>الذكور <b>' + males + '</b></span><span>الإناث <b>' + females + '</b></span></span>';
+    }
+    function renderCards() {
+      var rows = censusRows();
+      var scope = role === "admin"
+        ? (document.getElementById("us-branch").value === "all" ? "أعداد كل الفروع" : "أعداد فرع " + document.getElementById("us-branch").value)
+        : "أعداد فرع طرابلس";
+      var teachers = roleCount(rows, "معلم");
+      var supervisors = roleCount(rows, "مشرف");
+      var inspectors = roleCount(rows, "مفتش");
+      var managers = roleCount(rows, "مدير المكتب");
+      var cards = [
+        { kind: "all", label: "إجمالي المستخدمين", value: rows.length, hint: "عرض كل المستخدمين", split: "" },
+        { kind: "معلم", label: "المعلمون", value: teachers.length, hint: "عرض المعلمين", split: genderSplit(teachers) },
+        { kind: "مشرف", label: "المشرفون", value: supervisors.length, hint: "عرض المشرفين", split: genderSplit(supervisors) },
+        { kind: "مدير المكتب", label: "مديرو المكتب", value: managers.length, hint: "عرض موظفي المكتب", split: genderSplit(managers) }
+      ];
+      document.getElementById("us-census").innerHTML = '<div class="od-census-head"><h2>' + scope + '</h2></div><div class="od-census-grid">'
+        + cards.map(function (card) {
+          return '<button type="button" class="od-stat' + (cardFilter === card.kind ? " is-active" : "") + '" data-card="' + card.kind + '"><span>' + card.label + '</span><strong>' + card.value + '</strong>' + card.split + '<em>' + card.hint + '</em></button>';
+        }).join("") + "</div>";
+    }
+    function filtered() {
+      var q = document.getElementById("us-search").value.trim();
+      var branch = document.getElementById("us-branch").value;
+      var roleFilter = document.getElementById("us-role-filter").value;
+      var status = document.getElementById("us-status").value;
+      return scoped().filter(function (row) {
+        if (role === "admin" && branch !== "all" && row.branch !== branch) return false;
+        if (roleFilter !== "all" && row.role !== roleFilter) return false;
+        if (status !== "all" && row.status !== status) return false;
+        if (cardFilter !== "all" && row.role !== cardFilter) return false;
+        if (q && (row.name + " " + row.code + " " + (row.phone || "")).indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function renderList() {
+      renderCards();
+      var rows = filtered();
+      var box = document.getElementById("us-table");
+      if (!rows.length) {
+        box.innerHTML = '<div class="od-empty">لا يوجد مستخدمون مطابقون للفلاتر الحالية.</div>';
+        return;
+      }
+      var head = role === "admin"
+        ? "<th>الاسم</th><th>الدور</th><th>الفرع</th><th>الهاتف</th><th>الحالة</th><th>الإجراء</th>"
+        : "<th>الاسم</th><th>الدور</th><th>الهاتف</th><th>الحالة</th><th>الإجراء</th>";
+      var body = rows.map(function (row) {
+        var cells = "<td>" + row.name + "</td><td>" + row.role + "</td>";
+        if (role === "admin") cells += "<td>" + (row.branch || "كل الفروع") + "</td>";
+        cells += "<td>" + (row.phone || "—") + "</td><td>" + row.status + "</td>";
+        cells += '<td><button type="button" class="od-btn" data-open="' + row.id + '">فتح الملف</button></td>';
+        return "<tr>" + cells + "</tr>";
+      }).join("");
+      box.innerHTML = "<h2>قائمة المستخدمين</h2><table><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    }
+    function renderDetail() {
+      var box = document.getElementById("us-detail");
+      var row = openId ? find(openId) : null;
+      if (!row) { box.hidden = true; return; }
+      box.hidden = false;
+      var facts = field("رمز المستخدم", row.code) + field("الاسم", row.name) + field("الرقم الوطني", row.nationalId)
+        + field("الهاتف", row.phone) + field("البريد", row.email) + field("الدور", row.role)
+        + field("الفرع", row.branch || "كل الفروع") + (row.roleKey === "Teacher" || row.role === "معلم" ? field("نمط الحضور", attendanceMode(row.attendance, true)) : "")
+        + (row.roleKey === "Teacher" ? field("التصنيف", row.teacherClass) : "") + field("الحالة", row.status);
+      var certs = "";
+      var work = row.work
+        ? "<h2>العمل المرتبط</h2><p class=\"od-note\">" + row.work + "</p>"
+          + (row.circleId ? '<div class="od-actions"><button type="button" class="od-btn" data-circle="' + row.circleId + '">فتح الحلقة</button></div>' : "")
+          + (rolePage(row) ? '<div class="od-actions"><button type="button" class="od-btn" data-role-page="' + rolePage(row) + '">فتح ' + rolePage(row) + "</button></div>" : "")
+        : "";
+      var actions = "";
+      if (role === "office") {
+        actions = '<div class="od-actions">'
+          + '<button type="button" class="od-btn od-btn-primary" data-edit="' + row.id + '">تعديل البيانات</button>'
+          + '<button type="button" class="od-btn" data-reset="' + row.id + '">إعادة تعيين كلمة المرور</button>'
+          + (row.id === "u1" ? "" : '<button type="button" class="od-btn" data-toggle="' + row.id + '">' + (row.status === "نشط" ? "إيقاف الحساب" : "إعادة تفعيل الحساب") + "</button>")
+          + '<button type="button" class="od-btn" data-close-detail>إغلاق الملف</button></div>';
+      } else {
+        actions = '<p class="od-note">مدير النظام يطّلع على ملف المستخدم. التعديل والإيقاف مسؤولية مكتب الفرع.</p><div class="od-actions"><button type="button" class="od-btn" data-close-detail>إغلاق الملف</button></div>';
+      }
+      box.innerHTML = "<h2>" + row.name + "</h2><p class=\"od-note\">اسم المستخدم رقم الهاتف، وكلمة المرور الأولى الرقم الوطني، ثم يغيّرها المستخدم من التطبيق.</p><dl>" + facts + "</dl>" + certs + work + actions + '<div class="od-confirm" id="us-confirm" hidden></div>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function renderForm(row) {
+      var box = document.getElementById("us-form-card");
+      box.hidden = false;
+      box.innerHTML = "<h2>تعديل بيانات المستخدم</h2><p class=\"od-note\">الدور لا يتغير بعد إنشاء الحساب.</p>"
+        + '<form class="od-form" id="us-form">'
+        + '<label>الاسم<input name="name" required value="' + row.name + '"></label>'
+        + '<label>الرقم الوطني<input name="nationalId" value="' + (row.nationalId || "") + '"></label>'
+        + '<label>الهاتف<input name="phone" value="' + (row.phone || "") + '"></label>'
+        + '<label>البريد<input name="email" type="email" value="' + (row.email || "") + '"></label>'
+        + (row.roleKey === "Teacher" || row.role === "معلم" ? '<label>نمط الحضور<select name="attendance"><option value="رقمي"' + (attendanceMode(row.attendance, true) === "رقمي" ? " selected" : "") + '>رقمي</option><option value="تقليدي"' + (attendanceMode(row.attendance, true) === "تقليدي" ? " selected" : "") + '>تقليدي</option></select></label>' : "")
+        + (row.roleKey === "Teacher" ? '<label>التصنيف<select name="teacherClass"><option value="مصنف"' + (row.teacherClass === "مصنف" ? " selected" : "") + '>مصنف</option><option value="مكافأة"' + (row.teacherClass === "مكافأة" ? " selected" : "") + '>مكافأة</option></select></label>' : "")
+        + '<div class="od-span od-actions"><button type="submit" class="od-btn od-btn-primary">حفظ</button><button type="button" class="od-btn" id="us-cancel-form">إلغاء</button></div></form>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function renderAddForm() {
+      var box = document.getElementById("us-form-card");
+      box.hidden = false;
+      box.innerHTML = "<h2>إضافة حساب</h2><p class=\"od-note\">اسم المستخدم رقم الهاتف، وكلمة المرور الأولى الرقم الوطني. ربط المعلم بحلقة يتم من صفحة الحلقات، وتعيين المشرف من صفحة المشرفين.</p>"
+        + '<form class="od-form" id="us-add-form">'
+        + '<label>الاسم<input name="name" required></label>'
+        + '<label>الرقم الوطني<input name="nationalId" required inputmode="numeric" maxlength="12"></label>'
+        + '<label>الهاتف<input name="phone" required inputmode="tel" maxlength="10" placeholder="09XXXXXXXX"></label>'
+        + '<label>البريد<input name="email" type="email"></label>'
+        + '<label>الدور<select name="role"><option>معلم</option><option>مشرف</option></select></label>'
+        + '<label>الجنس<select name="gender"><option>ذكر</option><option>أنثى</option></select></label>'
+        + '<label>التصنيف (للمعلم)<select name="teacherClass"><option>مصنف</option><option>مكافأة</option></select></label>'
+        + '<div class="od-span od-actions"><button type="submit" class="od-btn od-btn-primary">حفظ</button><button type="button" class="od-btn" id="us-cancel-form">إلغاء</button></div></form>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function checkUser(id, name, nid, phone) {
+      if (!/^\d{12}$/.test(nid)) return "الرقم الوطني يتكون من 12 رقماً.";
+      if (!/^09\d{8}$/.test(phone)) return "أدخل رقم هاتف من 10 أرقام يبدأ بـ 09.";
+      var others = users.filter(function (u) { return u.id !== id; });
+      if (others.some(function (u) { return u.phone === phone; })) return "رقم الهاتف مستخدم لحساب آخر.";
+      if (others.some(function (u) { return u.nationalId === nid; })) return "الرقم الوطني مستخدم لحساب آخر.";
+      if (others.some(function (u) { return u.name === name; })) return "يوجد حساب بنفس الاسم.";
+      return "";
+    }
+    document.getElementById("us-add").onclick = function () { editingId = ""; renderAddForm(); };
+    document.getElementById("office-users").addEventListener("submit", function (event) {
+      if (event.target.id !== "us-add-form") return;
+      event.preventDefault();
+      var data = new FormData(event.target);
+      var v = function (k) { return String(data.get(k) || "").trim(); };
+      if (!v("name")) { toast("أدخل اسم المستخدم."); return; }
+      var err = checkUser("", v("name"), v("nationalId"), v("phone"));
+      if (err) { toast(err); return; }
+      var isT = v("role") === "معلم";
+      var row = {
+        id: "u" + Date.now(), code: "USR-TIP-" + String(users.length + 3).padStart(2, "0"), name: v("name"),
+        nationalId: v("nationalId"), phone: v("phone"), email: v("email"), role: v("role"),
+        roleKey: isT ? "Teacher" : (v("gender") === "أنثى" ? "Supervisor_Female" : "Supervisor_Male"),
+        gender: v("gender"), branch: "طرابلس", attendance: isT ? "رقمي" : "", teacherClass: isT ? v("teacherClass") : "",
+        status: "نشط", work: isT ? "لا توجد حلقة مرتبطة" : "لا يوجد مركز معيّن"
+      };
+      users.push(row);
+      persist();
+      document.getElementById("us-form-card").hidden = true;
+      openId = row.id;
+      history.replaceState(null, "", pageUrl(openId));
+      toast("تم إنشاء الحساب.");
+      renderList();
+      renderDetail();
+    });
+    function render() {
+      setRoleUi();
+      syncNotifyCount();
+      renderList();
+      renderDetail();
+    }
+
+    render();
+
+    ["us-search", "us-branch", "us-role-filter", "us-status"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function () {
+        cardFilter = "all";
+        renderList();
+      });
+      document.getElementById(id).addEventListener("change", function () {
+        cardFilter = "all";
+        renderList();
+      });
+    });
+    document.getElementById("us-clear").onclick = function () {
+      document.getElementById("us-search").value = "";
+      document.getElementById("us-branch").value = "all";
+      document.getElementById("us-role-filter").value = "all";
+      document.getElementById("us-status").value = "all";
+      cardFilter = "all";
+      renderList();
+    };
+    document.getElementById("us-bell").onclick = function () {
+      odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+    };
+    document.querySelectorAll('input[name="us-role"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        role = input.value;
+        openId = "";
+        editingId = "";
+        cardFilter = "all";
+        document.getElementById("us-form-card").hidden = true;
+        history.replaceState(null, "", pageUrl(""));
+        render();
+      });
+    });
+    document.getElementById("office-users").addEventListener("click", function (event) {
+      var cardBtn = event.target.closest("[data-card]");
+      if (cardBtn) {
+        cardFilter = cardBtn.getAttribute("data-card");
+        document.getElementById("us-status").value = "all";
+        document.getElementById("us-role-filter").value = cardFilter === "all" ? "all" : cardFilter;
+        renderList();
+        return;
+      }
+      var openBtn = event.target.closest("[data-open]");
+      if (openBtn) {
+        openId = openBtn.getAttribute("data-open");
+        history.replaceState(null, "", pageUrl(openId));
+        renderDetail();
+        return;
+      }
+      if (event.target.closest("[data-close-detail]")) {
+        openId = "";
+        pendingStop = "";
+        pendingReset = "";
+        history.replaceState(null, "", pageUrl(""));
+        document.getElementById("us-detail").hidden = true;
+        return;
+      }
+      var circleBtn = event.target.closest("[data-circle]");
+      if (circleBtn) {
+        odPreviewGo("office-circles-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(circleBtn.getAttribute("data-circle")));
+        return;
+      }
+      if (event.target.closest("[data-role-page]")) {
+        var roleRow = find(openId);
+        if (roleRow && roleRow.roleKey === "Teacher") {
+          odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(roleRow.id));
+          return;
+        }
+        if (roleRow && String(roleRow.roleKey || "").indexOf("Supervisor") === 0) {
+          odPreviewGo("office-supervisors-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(roleRow.id));
+          return;
+        }
+        if (roleRow && String(roleRow.roleKey || "").indexOf("Inspector") === 0) {
+          odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(roleRow.id));
+          return;
+        }
+        toast("هذه الصفحة ستُراجع لاحقاً.");
+        return;
+      }
+      var editBtn = event.target.closest("[data-edit]");
+      if (editBtn && role === "office") {
+        editingId = editBtn.getAttribute("data-edit");
+        renderForm(find(editingId));
+        return;
+      }
+      var resetBtn = event.target.closest("[data-reset]");
+      if (resetBtn && role === "office") {
+        pendingReset = resetBtn.getAttribute("data-reset");
+        pendingStop = "";
+        var resetRow = find(pendingReset);
+        var resetBox = document.getElementById("us-confirm");
+        resetBox.hidden = false;
+        resetBox.innerHTML = "<strong>تأكيد إعادة التعيين</strong><p>ستعود كلمة مرور " + resetRow.name + " إلى الرقم الوطني. اسم المستخدم يبقى رقم الهاتف.</p><div class=\"od-actions\"><button type=\"button\" class=\"od-btn od-btn-primary\" id=\"us-reset-yes\">تأكيد</button><button type=\"button\" class=\"od-btn\" id=\"us-no\">إلغاء</button></div>";
+        return;
+      }
+      var toggleBtn = event.target.closest("[data-toggle]");
+      if (toggleBtn && role === "office") {
+        pendingStop = toggleBtn.getAttribute("data-toggle");
+        pendingReset = "";
+        var row = find(pendingStop);
+        var box = document.getElementById("us-confirm");
+        box.hidden = false;
+        box.innerHTML = "<strong>تأكيد الإجراء</strong><p>" + (row.status === "نشط" ? "إيقاف" : "إعادة تفعيل") + " حساب " + row.name + ".</p><div class=\"od-actions\"><button type=\"button\" class=\"od-btn od-btn-primary\" id=\"us-yes\">تأكيد</button><button type=\"button\" class=\"od-btn\" id=\"us-no\">إلغاء</button></div>";
+        return;
+      }
+      if (event.target.id === "us-no") {
+        pendingStop = "";
+        pendingReset = "";
+        document.getElementById("us-confirm").hidden = true;
+      }
+      if (event.target.id === "us-reset-yes" && pendingReset) {
+        try {
+          var passwords = JSON.parse(localStorage.getItem("mvp-app-passwords") || "{}");
+          delete passwords[pendingReset];
+          localStorage.setItem("mvp-app-passwords", JSON.stringify(passwords));
+        } catch (e) {}
+        var resetUser = find(pendingReset);
+        if (resetUser) resetUser.mustChangePassword = "نعم";
+        persist();
+        pendingReset = "";
+        toast("عادت كلمة المرور إلى الرقم الوطني.");
+        renderDetail();
+        return;
+      }
+      if (event.target.id === "us-yes" && pendingStop) {
+        var target = find(pendingStop);
+        target.status = target.status === "نشط" ? "موقوف" : "نشط";
+        persist();
+        pendingStop = "";
+        toast(target.status === "موقوف" ? "تم إيقاف الحساب." : "تمت إعادة تفعيل الحساب.");
+        renderList();
+        renderDetail();
+        return;
+      }
+      if (event.target.id === "us-cancel-form") {
+        document.getElementById("us-form-card").hidden = true;
+        editingId = "";
+        return;
+      }
+      var nav = event.target.closest("[data-nav]");
+      if (!nav) return;
+      var targetNav = nav.getAttribute("data-nav");
+      if (targetNav === "dashboard") odPreviewGo("office-dashboard-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "notifications") odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "centers") odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "circles") odPreviewGo("office-circles-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "khatm") odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "users") odPreviewGo(pageUrl(""));
+      else if (targetNav === "teachers") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "supervisors") odPreviewGo("office-supervisors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "inspectors") odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "assignments") odPreviewGo("office-assignments-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "requests") odPreviewGo("office-requests-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "transfers") odPreviewGo("office-transfers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "visits") odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "criteria") odPreviewGo("office-criteria-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "evaluations") odPreviewGo("office-evaluations-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "courses") odPreviewGo("office-courses-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "competitions") odPreviewGo("office-competitions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "schedules") odPreviewGo("office-schedules-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "exceptions") odPreviewGo("office-exceptions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "attendance") odPreviewGo("office-attendance-preview.html?role=" + encodeURIComponent(role));
+      else toast("هذه الصفحة ستُراجع لاحقاً.");
+    });
+    document.getElementById("office-users").addEventListener("submit", function (event) {
+      if (event.target.id !== "us-form" || role !== "office") return;
+      event.preventDefault();
+      var data = new FormData(event.target);
+      var name = String(data.get("name") || "").trim();
+      if (!name) { toast("أدخل اسم المستخدم."); return; }
+      var row = find(editingId);
+      var err = checkUser(row.id, name, String(data.get("nationalId") || "").trim(), String(data.get("phone") || "").trim());
+      if (err) { toast(err); return; }
+      if (row.role === "معلم" && row.name !== name) mvp.set("circles", mvp.get("circles").map(function (c) { if (c.teacher === row.name) c.teacher = name; return c; }));
+      row.name = name;
+      row.nationalId = String(data.get("nationalId") || "").trim();
+      row.phone = String(data.get("phone") || "").trim();
+      row.email = String(data.get("email") || "").trim();
+      if (row.roleKey === "Teacher" || row.role === "معلم") {
+        row.attendance = attendanceMode(String(data.get("attendance") || "").trim(), true);
+        try {
+          var workRows = JSON.parse(localStorage.getItem("mvp-teacher-work") || "[]");
+          workRows = workRows.map(function (item) {
+            return item.id === row.id || (item.name === row.name && item.branch === row.branch) ? Object.assign({}, item, { attendance: row.attendance }) : item;
+          });
+          localStorage.setItem("mvp-teacher-work", JSON.stringify(workRows));
+        } catch (e) {}
+      }
+      if (row.roleKey === "Teacher") row.teacherClass = String(data.get("teacherClass") || row.teacherClass || "").trim();
+      persist();
+      document.getElementById("us-form-card").hidden = true;
+      editingId = "";
+      toast("تم حفظ تعديل بيانات المستخدم.");
+      renderList();
+      renderDetail();
+    });
+  })();
+</script>
+<script src="../js/preview-session.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

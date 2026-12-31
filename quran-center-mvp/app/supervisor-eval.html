@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>تقييم المركز · الميدان</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="requests.css">
+  <link rel="stylesheet" href="circle.css">
+  <link rel="stylesheet" href="supervisor.css">
+</head>
+<body>
+  <div class="stage">
+    <p class="stage-note">معاينة تقييم المركز ككل</p>
+    <div class="phone">
+      <div class="status-bar" aria-hidden="true">
+        <span id="clock">08:40</span>
+        <span>تطبيق الميدان</span>
+      </div>
+      <header class="head head-compact">
+        <img class="head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+        <div class="head-top">
+          <img class="logo" src="../assets/office-logo-transparent.png" alt="إدارة شؤون القرآن الكريم والسنة النبوية">
+        </div>
+        <div class="hello">
+          <div>
+            <p id="hello-name">أحمد سالم</p>
+            <h1>تقييم المركز ككل</h1>
+          </div>
+          <span class="role-chip" id="role-chip">مشرف</span>
+        </div>
+      </header>
+      <main class="main">
+        <button type="button" class="back-btn back-icon" id="eval-back" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
+        </button>
+        <section class="card">
+          <h2 id="eval-center">المركز</h2>
+          <p class="place">هذا التقييم لبنود المركز ككل، وليس متوسط الحلقات.</p>
+          <div id="center-scores"></div>
+        </section>
+        <p class="action-error" id="eval-error" hidden></p>
+        <button type="button" class="action-btn" id="eval-save">حفظ تقييم المركز</button>
+      </main>
+    </div>
+  </div>
+  <script src="../js/mvp-data.js"></script>
+  <script src="session.js"></script>
+  <script src="supervisor-data.js"></script>
+  <script src="supervisor-eval.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

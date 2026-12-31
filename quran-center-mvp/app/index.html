@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>الرئيسية · المعلم</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="stage">
+    <p class="stage-note">معاينة صفحة الرئيسية للمعلم</p>
+    <div class="preview-loc" role="radiogroup" aria-label="موقع المعاينة">
+      <span>موقع المعاينة</span>
+      <label><input type="radio" name="preview-loc" value="inside" checked> داخل المركز</label>
+      <label><input type="radio" name="preview-loc" value="outside"> خارج المركز</label>
+      <label><input type="radio" name="preview-loc" value="device"> موقع الجهاز</label>
+    </div>
+    <div class="phone">
+      <div class="status-bar" aria-hidden="true">
+        <span id="clock">08:40</span>
+        <span>تطبيق الميدان</span>
+      </div>
+
+      <header class="head">
+        <img class="head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+        <div class="head-top">
+          <img class="logo" src="../assets/office-logo-transparent.png" alt="إدارة شؤون القرآن الكريم والسنة النبوية">
+        </div>
+        <div class="hello">
+          <div>
+            <p>السلام عليكم ورحمة الله وبركاته</p>
+            <h1 id="hello-name"></h1>
+          </div>
+          <span class="role-chip">معلم</span>
+        </div>
+      </header>
+
+      <main class="main">
+        <button type="button" class="alert" id="alert-btn" hidden>
+          <span class="alert-dot" aria-hidden="true"></span>
+          <span>
+            <strong id="alert-title">إعلان من المكتب</strong>
+            <em id="alert-body"></em>
+          </span>
+        </button>
+
+        <button type="button" class="reminder" id="reminder-btn">
+          <span class="reminder-kind" id="reminder-kind">حديث شريف</span>
+          <strong id="reminder-text">خيركم من تعلم القرآن وعلمه.</strong>
+          <em>اضغط لقراءة النص كاملاً</em>
+        </button>
+
+        <section class="card circle-card">
+          <div class="card-kicker">
+            <span id="circle-kicker">حلقة اليوم</span>
+            <span class="day-chip" id="day-chip">السبت</span>
+          </div>
+          <h2 id="circle-name"></h2>
+          <p class="place" id="circle-place"></p>
+          <div class="meta-row">
+            <div>
+              <span>الوقت</span>
+              <strong id="circle-time">—</strong>
+            </div>
+            <div>
+              <span>الفترة</span>
+              <strong id="circle-shift">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats">
+          <article class="stat">
+            <span>طلاب الحلقة</span>
+            <strong id="student-count">16</strong>
+          </article>
+          <article class="stat">
+            <span>حالة الحلقة</span>
+            <strong id="circle-state">غير نشطة</strong>
+          </article>
+        </section>
+
+        <section class="card action-card">
+          <div class="attend-times">
+            <div>
+              <span>الحضور</span>
+              <strong id="check-in-time">—</strong>
+            </div>
+            <div>
+              <span>الانصراف</span>
+              <strong id="check-out-time">—</strong>
+            </div>
+          </div>
+          <p class="loc-line" id="loc-line">الحضور يُسجَّل فقط داخل نطاق مركز النور.</p>
+          <p class="action-lead" id="action-lead">عند وصولك للمركز سجّل الحضور. الحلقة تصير نشطة للمشرف.</p>
+          <p class="action-error" id="action-error" hidden></p>
+          <button type="button" class="action-btn" id="attend-btn">حضور</button>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="صفحات المعلم">
+        <button type="button" class="tab is-active" data-tab="home" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.8 12 4.8l7.5 6V19a1.2 1.2 0 0 1-1.2 1.2h-4.1v-5.1H9.8v5.1H5.7A1.2 1.2 0 0 1 4.5 19v-8.2Z"/></svg>
+          <span>الرئيسية</span>
+        </button>
+        <button type="button" class="tab" data-tab="requests">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8h10A1.7 1.7 0 0 1 18.7 6.5v12.2L16 16.8H7A1.7 1.7 0 0 1 5.3 15.1V6.5A1.7 1.7 0 0 1 7 4.8Z"/><path d="M8.4 9h7.2M8.4 12.2h5.2"/></svg>
+          <span>الطلبات</span>
+        </button>
+        <button type="button" class="tab" data-tab="circle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2"/><path d="M12 8.2v4.1l2.6 1.6"/></svg>
+          <span>الحلقة</span>
+        </button>
+        <button type="button" class="tab" data-tab="account">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.1"/><path d="M5.8 18.6c.8-3 3.1-4.6 6.2-4.6s5.4 1.6 6.2 4.6"/></svg>
+          <span>حسابي</span>
+        </button>
+      </nav>
+
+      <div class="toast" id="toast" hidden role="status"></div>
+
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-card" role="dialog" aria-labelledby="sheet-title">
+          <h2 id="sheet-title">إعلان من المكتب</h2>
+          <p id="sheet-body">اجتماع معلمي فرع طرابلس يوم الإثنين بعد الحلقة، في مقر الفرع.</p>
+          <button type="button" class="sheet-next" id="sheet-next" hidden>نص آخر</button>
+          <button type="button" class="action-btn" id="sheet-close">حسناً</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/mvp-data.js"></script>
+  <script src="session.js"></script>
+  <script src="home.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

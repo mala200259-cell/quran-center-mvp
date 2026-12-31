@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var hash = location.hash || "";
+      var prefix = "#od-preview-sync=";
+      if (hash.indexOf(prefix) !== 0) return;
+      try {
+        var payload = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+        Object.keys(payload).forEach(function (key) {
+          if (key.indexOf("mvp-") === 0 && payload[key] != null) {
+            localStorage.setItem(key, payload[key]);
+          }
+        });
+      } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المشرفون</title>
+  <style>
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6F8; color: #080F16; overflow: hidden; }
+    #office-supervisors {
+      --od-dark: #080F16; --od-accent: #106B88; --od-bg: #F4F6F8; --od-surface: #FFFFFF; --od-ink: #080F16; --od-muted: #5C6770; --od-line: #E2E7EB;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden; direction: rtl;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 14px; line-height: 1.6; background: var(--od-bg); color: var(--od-ink);
+    }
+    #office-supervisors [hidden] { display: none !important; }
+    #office-supervisors .od-sitehead {
+      position: relative; display: flex; justify-content: space-between; align-items: center; gap: 28px; min-height: 158px; padding: 8px 24px; overflow: hidden;
+      background-color: var(--od-dark); background-image: url("../assets/office-pattern.png?v=44"); background-repeat: repeat-x; background-size: auto 100%; background-position: left center; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #office-supervisors .od-sitehead::before {
+      content: ""; position: absolute; inset: -20% -10%;
+      background: radial-gradient(ellipse 38% 90% at 20% 50%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 32% 80% at 76% 42%, rgba(255, 255, 255, 0.06), transparent 70%);
+      animation: od-head-drift 18s ease-in-out infinite alternate; pointer-events: none; z-index: 0;
+    }
+    #office-supervisors .od-head-mark { position: absolute; left: calc(50% - 36px); top: 50%; z-index: 1; height: 112px; width: auto; transform: translate(-50%, -50%); opacity: 0.2; pointer-events: none; }
+    #office-supervisors .od-logo, #office-supervisors .od-sitehead-meta { position: relative; z-index: 2; }
+    @keyframes od-head-drift { from { transform: translateX(3%); } to { transform: translateX(-3%); } }
+    @keyframes od-side-drift { from { background-position: 72% 0%, 18% 100%; } to { background-position: 28% 0%, 72% 100%; } }
+    @media (prefers-reduced-motion: reduce) { #office-supervisors .od-sitehead::before, #office-supervisors .od-sidebar { animation: none; } }
+    #office-supervisors .od-logo { display: block; height: 142px; width: auto; max-width: min(760px, 68vw); object-fit: contain; object-position: right center; }
+    #office-supervisors .od-sitehead-meta { display: flex; gap: 14px; align-items: center; margin-inline-start: auto; color: #FFFFFF; }
+    #office-supervisors .od-identity { display: flex; align-items: center; gap: 10px; max-width: min(240px, 28vw); }
+    #office-supervisors .od-identity-text { min-width: 0; }
+    #office-supervisors .od-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-supervisors .od-user, #office-supervisors .od-role { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+    #office-supervisors .od-user { font-weight: 600; }
+    #office-supervisors .od-role { color: #C5CED4; font-size: 12px; }
+    #office-supervisors .od-scope { padding-inline: 14px; border-inline-start: 1px solid rgba(255,255,255,0.16); color: #E7EEF2; font-size: 13px; white-space: nowrap; }
+    #office-supervisors .od-notify { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; background: transparent; color: #FFFFFF; cursor: pointer; }
+    #office-supervisors .od-notify svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #office-supervisors .od-notify:hover { background: rgba(255,255,255,0.08); }
+    #office-supervisors .od-notify-count { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--od-accent); color: #FFFFFF; font-size: 10px; font-weight: 700; }
+    #office-supervisors .od-preview-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--od-surface); border-bottom: 1px solid var(--od-line); color: var(--od-muted); font-size: 13px; min-height: 59px; box-sizing: border-box; }
+    #office-supervisors .od-preview-group, #office-supervisors .od-role-switch { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #office-supervisors .od-role-switch label { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border: 1px solid var(--od-line); border-radius: 6px; background: var(--od-bg); color: var(--od-ink); cursor: pointer; white-space: nowrap; }
+    #office-supervisors .od-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
+    #office-supervisors .od-sidebar {
+      background-color: var(--od-dark);
+      background-image: radial-gradient(ellipse 90% 42% at 50% 16%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 80% 38% at 42% 82%, rgba(255, 255, 255, 0.06), transparent 70%);
+      background-repeat: no-repeat; background-size: 170% 100%, 160% 100%; animation: od-side-drift 18s ease-in-out infinite alternate;
+      color: #FFFFFF; padding: 16px 12px 22px; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent;
+    }
+    #office-supervisors .od-sidebar::-webkit-scrollbar { width: 8px; }
+    #office-supervisors .od-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 8px; }
+    #office-supervisors .od-brand { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; padding: 2px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #office-supervisors .od-brand strong { font-size: 15px; font-weight: 600; }
+    #office-supervisors .od-brand span, #office-supervisors .od-nav-group { color: #C5CED4; font-size: 12px; }
+    #office-supervisors .od-nav-group { margin: 16px 10px 6px; color: #9AABBB; font-size: 11px; font-weight: 600; }
+    #office-supervisors .od-nav-item { display: block; width: 100%; text-align: right; border: 0; background: transparent; color: #E7EEF2; padding: 9px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+    #office-supervisors .od-nav-item.is-active { background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-supervisors .od-nav-item:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+    #office-supervisors .od-nav-item.is-active:hover { background: var(--od-accent); }
+    #office-supervisors .od-main { padding: 16px 18px 24px; overflow: auto; min-width: 0; }
+    #office-supervisors .od-banner, #office-supervisors .od-card { background: var(--od-surface); border: 1px solid var(--od-line); border-radius: 8px; padding: 14px 16px; }
+    #office-supervisors .od-banner { margin-bottom: 14px; color: var(--od-muted); }
+    #office-supervisors h1 { margin: 0 0 6px; font-size: 28px; }
+    #office-supervisors h2 { margin: 0 0 10px; font-size: 18px; }
+    #office-supervisors .od-lead { margin: 0 0 8px; color: var(--od-muted); }
+    #office-supervisors .od-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    #office-supervisors .od-toolbar label { display: flex; flex-direction: column; gap: 4px; color: var(--od-muted); font-size: 12px; }
+    #office-supervisors .od-toolbar input, #office-supervisors .od-toolbar select { min-width: 180px; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; color: var(--od-ink); background: #FFFFFF; }
+    #office-supervisors .od-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    #office-supervisors .od-form label { display: grid; gap: 6px; font-weight: 600; }
+    #office-supervisors .od-check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+    #office-supervisors .od-check input { width: auto; }
+    #office-supervisors .od-checks { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--od-line); border-radius: 6px; background: #FFFFFF; }
+    #office-supervisors .od-form input, #office-supervisors .od-form select, #office-supervisors .od-form textarea { width: 100%; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; background: #FFFFFF; }
+    #office-supervisors .od-span { grid-column: 1 / -1; }
+    #office-supervisors .od-card { margin-bottom: 14px; }
+    #office-supervisors #sv-table, #office-supervisors #sv-detail { overflow-x: auto; }
+    #office-supervisors table { width: 100%; border-collapse: collapse; }
+    #office-supervisors th, #office-supervisors td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--od-line); white-space: normal; vertical-align: middle; }
+    #office-supervisors #sv-table th:last-child, #office-supervisors #sv-table td:last-child { width: 1%; white-space: nowrap; padding-inline: 10px; }
+    #office-supervisors th { color: var(--od-muted); background: var(--od-bg); }
+    #office-supervisors .od-btn { box-sizing: border-box; border: 1px solid var(--od-line); background: #FFFFFF; color: var(--od-ink); border-radius: 6px; padding: 8px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
+    #office-supervisors #sv-table .od-btn { display: inline-block; }
+    #office-supervisors .od-btn:hover { border-color: var(--od-accent); color: var(--od-accent); }
+    #office-supervisors .od-btn-primary { background: var(--od-accent); color: #FFFFFF; border-color: var(--od-accent); }
+    #office-supervisors .od-btn-primary:hover { background: #0E5F78; color: #FFFFFF; }
+    #office-supervisors .od-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    #office-supervisors dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; margin: 0 0 16px; }
+    #office-supervisors dt { color: var(--od-muted); }
+    #office-supervisors dd { margin: 0; }
+    #office-supervisors .od-empty { padding: 28px 16px; color: var(--od-muted); text-align: center; }
+    #office-supervisors .od-note { margin: 0 0 12px; color: var(--od-muted); }
+    #office-supervisors .od-census { margin-bottom: 14px; }
+    #office-supervisors .od-census-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+    #office-supervisors .od-census-head h2 { margin: 0; }
+    #office-supervisors .od-census-head span { color: var(--od-muted); font-size: 12px; }
+    #office-supervisors .od-census-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    #office-supervisors .od-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: right; border: 1px solid var(--od-line); border-radius: 8px; background: #F7F9FA; color: var(--od-ink); padding: 14px 16px; cursor: pointer; font: inherit; }
+    #office-supervisors .od-stat:hover { background: #F7FBFC; border-color: var(--od-accent); }
+    #office-supervisors .od-stat.is-active { border-color: var(--od-accent); background: #FFFFFF; }
+    #office-supervisors .od-stat span { color: var(--od-muted); }
+    #office-supervisors .od-stat strong { font-size: 28px; line-height: 1.2; }
+    #office-supervisors .od-stat em { color: var(--od-muted); font-style: normal; font-size: 12px; }
+    #office-supervisors .od-split { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--od-line); width: 100%; }
+    #office-supervisors .od-split span { color: var(--od-muted); font-size: 12px; }
+    #office-supervisors .od-split b { color: var(--od-ink); font-weight: 600; }
+    #office-supervisors .od-toast { position: fixed; left: 18px; bottom: 18px; background: var(--od-dark); color: #FFFFFF; border-radius: 8px; padding: 12px 14px; }
+    @media (max-width: 1100px) {
+      #office-supervisors .od-shell { grid-template-columns: 188px minmax(0, 1fr); }
+      #office-supervisors .od-sitehead { min-height: 116px; padding: 8px 16px; gap: 12px; }
+      #office-supervisors .od-logo { height: 96px; max-width: min(340px, 42vw); }
+      #office-supervisors .od-head-mark { left: calc(50% - 18px); height: 84px; }
+      #office-supervisors .od-identity { max-width: min(180px, 36vw); }
+      #office-supervisors .od-census-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      #office-supervisors .od-scope { display: none; }
+      #office-supervisors .od-logo { height: 78px; max-width: min(250px, 40vw); }
+      #office-supervisors .od-sitehead { min-height: 96px; }
+      #office-supervisors .od-head-mark { left: 50%; height: 68px; opacity: 0.16; }
+      #office-supervisors .od-form { grid-template-columns: 1fr; }
+    }
+    .od-preview-bar, .od-notify { display: none !important; }
+  </style>
+</head>
+<body>
+<div id="office-supervisors" dir="rtl" lang="ar">
+  <header class="od-sitehead">
+    <img class="od-head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+    <img class="od-logo" src="../assets/office-logo-transparent.png" alt="الهيئة العامة للأوقاف والشؤون الإسلامية — إدارة شؤون القرآن الكريم والسنة النبوية">
+    <div class="od-sitehead-meta">
+      <div class="od-identity">
+        <span class="od-avatar" id="sv-avatar">س</span>
+        <div class="od-identity-text">
+          <strong class="od-user" id="sv-user">سارة الفيتوري</strong>
+          <span class="od-role" id="sv-role">مدير المكتب</span>
+        </div>
+      </div>
+      <span class="od-scope" id="sv-scope">فرع طرابلس</span>
+      <button type="button" class="od-notify" id="sv-bell" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 9.2a5.6 5.6 0 0 1 11.2 0c0 4.1 1.2 5.4 1.2 5.4H5.2s1.2-1.3 1.2-5.4Z"></path><path d="M10 18.2a2 2 0 0 0 4 0"></path></svg>
+        <span class="od-notify-count" id="sv-count">3</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="od-preview-bar">
+    <div class="od-preview-group">
+      <span>معاينة حسب الصلاحية</span>
+      <div class="od-role-switch" role="radiogroup" aria-label="اختيار صلاحية العرض">
+        <label><input type="radio" name="sv-role" value="admin"> مدير النظام</label>
+        <label><input type="radio" name="sv-role" value="office" checked> مدير المكتب</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="od-shell">
+    <aside class="od-sidebar" aria-label="القائمة الجانبية">
+      <div class="od-brand">
+        <strong id="sv-brand">موقع المكتب</strong>
+        <span id="sv-brand-scope">فرع طرابلس</span>
+      </div>
+      <nav>
+        <p class="od-nav-group">الرئيسية</p>
+        <button type="button" class="od-nav-item" data-nav="dashboard">لوحة المتابعة</button>
+        <div id="sv-admin-nav" hidden>
+          <p class="od-nav-group">الإدارة العليا</p>
+        </div>
+        <p class="od-nav-group">الهيكل</p>
+        <button type="button" class="od-nav-item" data-nav="centers">المراكز</button>
+        <button type="button" class="od-nav-item" data-nav="circles">الحلقات</button>
+        <p class="od-nav-group">الكادر</p>
+        <button type="button" class="od-nav-item" data-nav="users">المستخدمون</button>
+        <button type="button" class="od-nav-item is-active" data-nav="supervisors">المشرفون</button>
+        <p class="od-nav-group">الدوام والاعتماد</p>
+        <button type="button" class="od-nav-item" data-nav="attendance">الحضور</button>
+        <button type="button" class="od-nav-item" data-nav="requests">طلبات الإجازة</button>
+        <p class="od-nav-group">الميدان</p>
+        <button type="button" class="od-nav-item" data-nav="visits">الزيارات</button>
+        <p class="od-nav-group">الحساب</p>
+        <button type="button" class="od-nav-item" data-mvp-logout>تسجيل الخروج</button>
+      </nav>
+    </aside>
+
+    <main class="od-main">
+      <p class="od-banner">حساب المشرف يُنشأ من صفحة المستخدمين. تعيين المركز يتم من هنا، والزيارات تُراجع من صفحة الزيارات.</p>
+      <div>
+        <h1>المشرفون</h1>
+        <p class="od-lead" id="sv-lead">افتح ملف المشرف للاطلاع على مراكزه وتعييناته.</p>
+      </div>
+
+      <section class="od-card" id="sv-form-card" hidden></section>
+      <section class="od-card" id="sv-detail" hidden></section>
+      <section class="od-census" id="sv-census" aria-label="أعداد المشرفين"></section>
+
+      <div class="od-toolbar">
+        <label>بحث<input id="sv-search" type="search" placeholder="الاسم أو الرمز أو الهاتف"></label>
+        <label id="sv-branch-wrap">الفرع
+          <select id="sv-branch">
+            <option value="all">كل الفروع</option>
+            <option value="طرابلس">طرابلس</option>
+            <option value="بنغازي">بنغازي</option>
+            <option value="مصراتة">مصراتة</option>
+            <option value="الزاوية">الزاوية</option>
+          </select>
+        </label>
+        <label>التعيين
+          <select id="sv-link">
+            <option value="all">الكل</option>
+            <option value="linked">معيّن على مركز</option>
+            <option value="none">بلا مركز</option>
+          </select>
+        </label>
+        <label>الحالة
+          <select id="sv-status">
+            <option value="all">كل الحالات</option>
+            <option value="نشط">نشط</option>
+            <option value="موقوف">موقوف</option>
+          </select>
+        </label>
+        <button type="button" class="od-btn" id="sv-clear">إزالة الفلاتر</button>
+      </div>
+
+      <section class="od-card" id="sv-table"></section>
+    </main>
+  </div>
+  <div class="od-toast" id="sv-toast" hidden role="status"></div>
+</div>
+<script src="../js/mvp-data.js"></script>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var role = "office";
+    var openId = params.get("id") || "";
+    var cardFilter = "all";
+
+    var supervisors = [
+      { id: "u7", code: "USR-TIP-07", name: "أحمد سالم", nationalId: "119800000107", phone: "0910000111", email: "a.salem@example.local", gender: "ذكر", roleKey: "Supervisor_Male", branch: "طرابلس", attendance: "", status: "نشط", mustChangePassword: "لا", profileCompleted: "مكتمل", bankName: "مصرف الجمهورية", bankBranch: "طرابلس الرئيسي", accountNumber: "0010203007", iban: "LY00TIP00000000000007", bankPrimary: "نعم" },
+      { id: "u8", code: "USR-TIP-08", name: "مريم علي", nationalId: "119800000108", phone: "0910000112", email: "m.ali@example.local", gender: "أنثى", roleKey: "Supervisor_Female", branch: "طرابلس", attendance: "", status: "نشط", mustChangePassword: "لا", profileCompleted: "مكتمل", bankName: "مصرف الجمهورية", bankBranch: "سوق الجمعة", accountNumber: "0010203008", iban: "LY00TIP00000000000008", bankPrimary: "نعم" },
+      { id: "u14", code: "USR-BEN-03", name: "علي حسن", nationalId: "119800000203", phone: "0910000211", email: "ali.hassan@example.local", gender: "ذكر", roleKey: "Supervisor_Male", branch: "بنغازي", attendance: "", status: "نشط", mustChangePassword: "لا", profileCompleted: "مكتمل", bankName: "مصرف الجمهورية", bankBranch: "بنغازي", accountNumber: "0010204003", iban: "LY00BEN00000000000003", bankPrimary: "نعم" },
+      { id: "u18", code: "USR-MIS-03", name: "سارة عمر", nationalId: "119800000303", phone: "0910000311", email: "s.omar@example.local", gender: "أنثى", roleKey: "Supervisor_Female", branch: "مصراتة", attendance: "", status: "نشط", mustChangePassword: "لا", profileCompleted: "مكتمل", bankName: "مصرف الجمهورية", bankBranch: "مصراتة", accountNumber: "0010205003", iban: "LY00MIS00000000000003", bankPrimary: "نعم" }
+    ];
+    var centers = [
+      { id: "c1", code: "CTR-TIP-01", name: "مركز النور", branch: "طرابلس", region: "الأندلس", status: "نشط" },
+      { id: "c2", code: "CTR-TIP-02", name: "مركز اليقين", branch: "طرابلس", region: "سوق الجمعة", status: "نشط" },
+      { id: "c3", code: "CTR-TIP-03", name: "مركز الفتح", branch: "طرابلس", region: "تاجوراء", status: "نشط" },
+      { id: "c7", code: "CTR-TIP-04", name: "مركز تاجوراء", branch: "طرابلس", region: "تاجوراء", status: "نشط" },
+      { id: "c4", code: "CTR-BEN-01", name: "مركز الهدى", branch: "بنغازي", region: "الكيش", status: "نشط" },
+      { id: "c5", code: "CTR-MIS-01", name: "مركز الفرقان", branch: "مصراتة", region: "وسط المدينة", status: "نشط" },
+      { id: "c6", code: "CTR-ZAW-01", name: "مركز الفتح", branch: "الزاوية", region: "وسط الزاوية", status: "نشط" }
+    ];
+    var assignments = [
+      { code: "CSA-TIP-01", centerId: "c1", supervisorId: "u7", gender: "Male", assignedDate: "2024-01-10", primary: "نعم", status: "نشط", notes: "إشراف الذكور في مركز النور." },
+      { code: "CSA-TIP-02", centerId: "c2", supervisorId: "u8", gender: "Female", assignedDate: "2024-02-04", primary: "نعم", status: "نشط", notes: "إشراف الإناث في مركز اليقين." },
+      { code: "CSA-BEN-01", centerId: "c4", supervisorId: "u14", gender: "Male", assignedDate: "2023-09-12", primary: "نعم", status: "نشط", notes: "إشراف الذكور في مركز الهدى." },
+      { code: "CSA-MIS-01", centerId: "c5", supervisorId: "u18", gender: "Female", assignedDate: "2023-11-20", primary: "نعم", status: "نشط", notes: "إشراف الإناث في مركز الفرقان." }
+    ];
+    function readJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || "null") || fallback; } catch (e) { return fallback; }
+    }
+    var storedUsers = readJson("mvp-users", null);
+    if (storedUsers && storedUsers.length) {
+      supervisors = storedUsers.filter(function (row) { return row.role === "مشرف" || String(row.roleKey || "").indexOf("Supervisor") === 0; }).map(function (row) {
+        var seed = supervisors.filter(function (item) { return item.id === row.id || (item.name === row.name && item.branch === row.branch); })[0] || {};
+        return {
+          id: row.id, code: row.code || seed.code || "", name: row.name, nationalId: row.nationalId || seed.nationalId || "", phone: row.phone || seed.phone || "", email: row.email || seed.email || "",
+          gender: row.gender || seed.gender || "", roleKey: row.roleKey || seed.roleKey || "", branch: row.branch, attendance: row.attendance || seed.attendance || "", status: row.status || seed.status || "نشط",
+          mustChangePassword: row.mustChangePassword || seed.mustChangePassword || "لا", profileCompleted: row.profileCompleted || seed.profileCompleted || "مكتمل",
+          bankName: row.bankName || seed.bankName || "", bankBranch: row.bankBranch || seed.bankBranch || "", accountNumber: row.accountNumber || seed.accountNumber || "", iban: row.iban || seed.iban || "", bankPrimary: row.bankPrimary || seed.bankPrimary || ""
+        };
+      });
+    }
+    try {
+      var created = JSON.parse(localStorage.getItem("mvp-created-users") || "[]");
+      created.forEach(function (row) {
+        if (row.role !== "مشرف" && String(row.roleKey || "").indexOf("Supervisor") !== 0) return;
+        var index = -1;
+        supervisors.forEach(function (item, i) { if (item.id === row.id || (item.name === row.name && item.branch === row.branch)) index = i; });
+        var next = {
+          id: row.id, code: row.code || "", name: row.name, nationalId: row.nationalId || "", phone: row.phone || "", email: row.email || "",
+          gender: row.gender || "", roleKey: row.roleKey || "", branch: row.branch, attendance: row.attendance || "", status: row.status || "نشط",
+          mustChangePassword: row.mustChangePassword || "نعم", profileCompleted: row.profileCompleted || "مكتمل",
+          bankName: row.bankName || "", bankBranch: row.bankBranch || "", accountNumber: row.accountNumber || "", iban: row.iban || "", bankPrimary: row.bankPrimary || ""
+        };
+        if (index === -1) supervisors.push(next);
+        else supervisors[index] = Object.assign({}, supervisors[index], next, { id: supervisors[index].id, code: supervisors[index].code || next.code });
+      });
+    } catch (e) {}
+    supervisors = supervisors.map(function (row) {
+      var fieldProfile = readJson("mvp-app-field-profile-" + row.id, null);
+      return fieldProfile ? Object.assign({}, row, { phone: fieldProfile.phone || row.phone, email: fieldProfile.email || row.email }) : row;
+    });
+    var storedAssignments = readJson("mvp-supervisor-assignments", null);
+    if (storedAssignments && storedAssignments.length) assignments = storedAssignments;
+    var seedCenters = centers.slice();
+    var storedCenters = readJson("mvp-centers", null);
+    if (storedCenters && storedCenters.length) {
+      centers = storedCenters.map(function (row) {
+        var seed = seedCenters.filter(function (item) { return item.id === row.id; })[0] || {};
+        return {
+          id: row.id,
+          code: row.code || seed.code || "",
+          name: row.name || seed.name || "",
+          branch: row.branch || seed.branch || "",
+          region: row.region || seed.region || "",
+          status: row.status || seed.status || "نشط"
+        };
+      });
+      seedCenters.forEach(function (seed) {
+        if (!centers.some(function (row) { return row.id === seed.id; })) centers.push(seed);
+      });
+    }
+
+    var placements = readJson("mvp-placements", {});
+    supervisors.forEach(function (row) {
+      if (placements[row.id] && placements[row.id].branch) row.branch = placements[row.id].branch;
+    });
+    function scoped() {
+      if (role === "office") return supervisors.filter(function (row) { return row.branch === "طرابلس"; });
+      return supervisors;
+    }
+    function find(id) { return scoped().filter(function (row) { return row.id === id; })[0]; }
+    function centerById(id) { return centers.filter(function (row) { return row.id === id; })[0]; }
+    function genderLabel(value) { return value === "Female" ? "إناث" : "ذكور"; }
+    function expectedGender(row) { return row.roleKey === "Supervisor_Female" || row.gender === "أنثى" ? "Female" : "Male"; }
+    function activeAssignments(row) {
+      return assignments.filter(function (item) { return item.supervisorId === row.id && item.status === "نشط"; });
+    }
+    function assignmentLabel(row) {
+      var list = activeAssignments(row);
+      if (!list.length) return "لا يوجد مركز معيّن";
+      var groups = [];
+      var map = {};
+      list.forEach(function (item) {
+        var center = centerById(item.centerId) || {};
+        var region = center.region || "بلا منطقة";
+        if (!map[region]) {
+          map[region] = [];
+          groups.push(region);
+        }
+        map[region].push(center.name || item.centerId);
+      });
+      return groups.map(function (region) {
+        return region + ": " + map[region].join("، ");
+      }).join(" — ");
+    }
+    function toast(text) {
+      var el = document.getElementById("sv-toast");
+      el.hidden = false; el.textContent = text;
+      setTimeout(function () { el.hidden = true; }, 2800);
+    }
+    function field(label, value) { return "<dt>" + label + "</dt><dd>" + (value || "—") + "</dd>"; }
+    function pageUrl(id) {
+      var url = "office-supervisors-preview.html?role=" + encodeURIComponent(role);
+      if (id) url += "&id=" + encodeURIComponent(id);
+      return url;
+    }
+    function syncNotifyCount() {
+      var defaults = role === "admin" ? { n5: true, n6: true, n7: true, n8: false } : { n1: true, n2: true, n3: true, n4: false };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem("mvp-notifications") || "{}"); } catch (e) { map = {}; }
+      var count = 0;
+      Object.keys(defaults).forEach(function (id) {
+        var unread = defaults[id];
+        if (map[id] === 1) unread = false;
+        if (map[id] === 0) unread = true;
+        if (unread) count += 1;
+      });
+      var badge = document.getElementById("sv-count");
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      document.getElementById("sv-bell").setAttribute("aria-label", count ? "الإشعارات، " + count + " غير مقروءة" : "الإشعارات");
+    }
+    function setRoleUi() {
+      var admin = role === "admin";
+      document.getElementById("sv-avatar").textContent = admin ? "أ" : "س";
+      document.getElementById("sv-user").textContent = admin ? "أحمد المبروك" : "سارة الفيتوري";
+      document.getElementById("sv-role").textContent = admin ? "مدير النظام" : "مدير المكتب";
+      document.getElementById("sv-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("sv-brand").textContent = admin ? "إدارة النظام" : "موقع المكتب";
+      document.getElementById("sv-brand-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("sv-admin-nav").hidden = !admin;
+      document.getElementById("sv-branch-wrap").hidden = !admin;
+      document.getElementById("sv-lead").textContent = admin
+        ? "اطّلع على مشرفي كل الفروع. تعيين المركز مسؤولية مكتب الفرع."
+        : "افتح ملف المشرف لتعيينه على المراكز.";
+      document.querySelector('input[name="sv-role"][value="' + role + '"]').checked = true;
+      syncNotifyCount();
+    }
+    function genderSplit(rows) {
+      var male = rows.filter(function (row) { return row.gender === "ذكر"; }).length;
+      var female = rows.filter(function (row) { return row.gender === "أنثى"; }).length;
+      return '<span class="od-split"><span>الذكور <b>' + male + '</b></span><span>الإناث <b>' + female + "</b></span></span>";
+    }
+    function renderCards() {
+      var rows = scoped();
+      var linked = rows.filter(function (row) { return activeAssignments(row).length > 0; });
+      var none = rows.filter(function (row) { return activeAssignments(row).length === 0; });
+      var stopped = rows.filter(function (row) { return row.status === "موقوف"; });
+      var scope = role === "admin" ? "أعداد كل الفروع" : "أعداد فرع طرابلس";
+      var cards = [
+        { kind: "all", label: "إجمالي المشرفين", value: rows.length, hint: "عرض كل المشرفين", split: genderSplit(rows) },
+        { kind: "linked", label: "معيّنون على مركز", value: linked.length, hint: "عرض المعيّنين", split: genderSplit(linked) },
+        { kind: "none", label: "بلا مركز", value: none.length, hint: "عرض المشرفين بلا مركز", split: genderSplit(none) },
+        { kind: "موقوف", label: "الموقوفون", value: stopped.length, hint: "عرض الحسابات الموقوفة", split: genderSplit(stopped) }
+      ];
+      document.getElementById("sv-census").innerHTML = '<div class="od-census-head"><h2>' + scope + '</h2></div><div class="od-census-grid">'
+        + cards.map(function (card) {
+          return '<button type="button" class="od-stat' + (cardFilter === card.kind ? " is-active" : "") + '" data-card="' + card.kind + '"><span>' + card.label + '</span><strong>' + card.value + '</strong>' + card.split + '<em>' + card.hint + '</em></button>';
+        }).join("") + "</div>";
+    }
+    function filtered() {
+      var q = document.getElementById("sv-search").value.trim();
+      var branch = document.getElementById("sv-branch").value;
+      var link = document.getElementById("sv-link").value;
+      var status = document.getElementById("sv-status").value;
+      return scoped().filter(function (row) {
+        var linked = activeAssignments(row).length > 0;
+        if (role === "admin" && branch !== "all" && row.branch !== branch) return false;
+        if (link === "linked" && !linked) return false;
+        if (link === "none" && linked) return false;
+        if (status !== "all" && row.status !== status) return false;
+        if (cardFilter === "linked" && !linked) return false;
+        if (cardFilter === "none" && linked) return false;
+        if (cardFilter === "موقوف" && row.status !== "موقوف") return false;
+        if (q && (row.name + " " + row.code + " " + (row.phone || "") + " " + assignmentLabel(row)).indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function renderList() {
+      renderCards();
+      var rows = filtered();
+      var box = document.getElementById("sv-table");
+      if (!rows.length) {
+        box.innerHTML = '<div class="od-empty">لا يوجد مشرفون مطابقون للفلاتر الحالية.</div>';
+        return;
+      }
+      var head = role === "admin"
+        ? "<th>الاسم</th><th>الفرع</th><th>المراكز</th><th>الهاتف</th><th>الحالة</th><th>الإجراء</th>"
+        : "<th>الاسم</th><th>المراكز</th><th>الهاتف</th><th>الحالة</th><th>الإجراء</th>";
+      var body = rows.map(function (row) {
+        var cells = "<td>" + row.name + "</td>";
+        if (role === "admin") cells += "<td>" + row.branch + "</td>";
+        cells += "<td>" + assignmentLabel(row) + "</td><td>" + (row.phone || "—") + "</td><td>" + row.status + "</td>";
+        cells += '<td><button type="button" class="od-btn" data-open="' + row.id + '">فتح الملف</button></td>';
+        return "<tr>" + cells + "</tr>";
+      }).join("");
+      box.innerHTML = "<h2>قائمة المشرفين</h2><table><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    }
+    function assignmentTable(row) {
+      var list = assignments.filter(function (item) { return item.supervisorId === row.id; });
+      if (!list.length) return "<p class=\"od-note\">لا يوجد تعيين على مركز بعد.</p>";
+      var body = list.map(function (item) {
+        var center = centerById(item.centerId) || {};
+        var actions = role === "office" && item.status === "نشط"
+          ? '<button type="button" class="od-btn" data-stop-assign="' + item.code + '">إيقاف التعيين</button>'
+          : "—";
+        return "<tr><td>" + (center.region || "—") + "</td><td>" + (center.name || "—") + "</td><td>" + genderLabel(item.gender) + "</td><td>" + (item.assignedDate || "—") + "</td><td>" + item.primary + "</td><td>" + item.status + "</td><td>" + (item.notes || "—") + "</td><td>" + actions + "</td></tr>";
+      }).join("");
+      return "<table><thead><tr><th>المنطقة</th><th>المركز</th><th>جنس الإشراف</th><th>تاريخ التعيين</th><th>التعيين الأساسي</th><th>حالة التعيين</th><th>ملاحظات</th><th>الإجراء</th></tr></thead><tbody>" + body + "</tbody></table>";
+    }
+    function renderDetail() {
+      var box = document.getElementById("sv-detail");
+      var row = openId ? find(openId) : null;
+      if (!row) { box.hidden = true; return; }
+      box.hidden = false;
+      var facts = field("رمز المستخدم", row.code) + field("الاسم", row.name) + field("الرقم الوطني", row.nationalId) + field("الجنس", row.gender)
+        + field("الهاتف", row.phone) + field("البريد", row.email) + field("الفرع", row.branch)
+        + field("الحالة", row.status) + field("المراكز", assignmentLabel(row));
+      var bank = "";
+      var workNote = role === "admin"
+        ? "التعيين على المركز مسؤولية مكتب الفرع. مدير النظام يطّلع على التعيينات."
+        : "التعيين يبدأ باختيار المنطقة، ثم تحديد مراكزها. جنس الإشراف يتبع دور المشرف: ذكور أو إناث.";
+      var actions = '<div class="od-actions">'
+        + '<button type="button" class="od-btn" data-user="' + row.id + '">فتح ملف المستخدم</button>'
+        + activeAssignments(row).map(function (item) {
+          return '<button type="button" class="od-btn" data-center="' + item.centerId + '">فتح ' + ((centerById(item.centerId) || {}).name || "المركز") + "</button>";
+        }).join("")
+        + (role === "office" && row.status === "نشط" ? '<button type="button" class="od-btn od-btn-primary" data-assign="' + row.id + '">تعيين على مراكز المنطقة</button>' : "")
+        + '<button type="button" class="od-btn" data-visits="' + row.id + '">فتح الزيارات</button>'
+        + '<button type="button" class="od-btn" data-close-detail>إغلاق الملف</button></div>';
+      box.innerHTML = "<h2>" + row.name + "</h2><p class=\"od-note\">بيانات الحساب تُعدّل من ملف المستخدم. العمل اليومي يظهر هنا.</p><dl>" + facts + "</dl>"
+        + bank
+        + "<h2>تعيين المراكز</h2><p class=\"od-note\">" + workNote + "</p>" + assignmentTable(row)
+        + actions;
+      box.scrollIntoView({ block: "start" });
+    }
+    function persistAssignments() {
+      localStorage.setItem("mvp-supervisor-assignments", JSON.stringify(assignments));
+      try {
+        var stored = JSON.parse(localStorage.getItem("mvp-centers") || "null");
+        if (!stored || !stored.length) return;
+        stored = stored.map(function (center) {
+          var names = assignments.filter(function (item) { return item.centerId === center.id && item.status === "نشط"; }).map(function (item) {
+            var person = supervisors.filter(function (row) { return row.id === item.supervisorId; })[0];
+            return (person ? person.name : item.supervisorId) + " — إشراف " + genderLabel(item.gender);
+          });
+          return Object.assign({}, center, { supervisors: names });
+        });
+        localStorage.setItem("mvp-centers", JSON.stringify(stored));
+      } catch (e) {}
+    }
+    function availableCenters(row, region) {
+      var taken = {};
+      assignments.forEach(function (item) {
+        if (item.supervisorId === row.id && item.status === "نشط") taken[item.centerId] = true;
+      });
+      return centers.filter(function (center) {
+        return center.branch === row.branch && center.status === "نشط" && !taken[center.id] && (!region || center.region === region);
+      });
+    }
+    function regionOptions(row) {
+      var names = [];
+      availableCenters(row).forEach(function (center) {
+        if (center.region && names.indexOf(center.region) === -1) names.push(center.region);
+      });
+      return names;
+    }
+    function centerChecks(row, region) {
+      var list = availableCenters(row, region);
+      if (!region) return "<p class=\"od-note\">اختر المنطقة أولاً، ثم حدد مراكزها التي يشملها التعيين.</p>";
+      if (!list.length) return "<p class=\"od-note\">لا يوجد مركز متاح في هذه المنطقة.</p>";
+      return '<div class="od-checks"><label class="od-check"><input type="checkbox" id="sv-all-centers"> تحديد كل مراكز المنطقة المتاحة</label>' + list.map(function (center) {
+        return '<label class="od-check"><input type="checkbox" name="centerId" value="' + center.id + '"> ' + center.name + "</label>";
+      }).join("") + "</div>";
+    }
+    function renderAssignForm(row) {
+      var box = document.getElementById("sv-form-card");
+      var regions = regionOptions(row);
+      if (!regions.length) {
+        toast("لا يوجد مركز متاح لتعيين هذا المشرف.");
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = "<h2>تعيين " + row.name + "</h2><p class=\"od-note\">اختر المنطقة أولاً، ثم حدد مراكزها. جنس الإشراف ثابت حسب دور المشرف.</p>"
+        + '<form class="od-form" id="sv-form">'
+        + '<label>المنطقة<select name="region" id="sv-region"><option value="">اختر المنطقة</option>' + regions.map(function (name) {
+          return '<option value="' + name + '">' + name + "</option>";
+        }).join("") + "</select></label>"
+        + '<label>جنس الإشراف<input value="' + genderLabel(expectedGender(row)) + '" readonly></label>'
+        + '<label>تاريخ التعيين<input name="assignedDate" type="date" value="' + mvp.today() + '"></label>'
+        + '<label>التعيين الأساسي<select name="primary"><option value="نعم">نعم</option><option value="لا">لا</option></select></label>'
+        + '<div class="od-span"><strong>مراكز المنطقة</strong><div id="sv-centers">' + centerChecks(row, "") + "</div></div>"
+        + '<label class="od-span">ملاحظات<textarea name="notes"></textarea></label>'
+        + '<div class="od-span od-actions"><button type="submit" class="od-btn od-btn-primary">حفظ التعيين</button><button type="button" class="od-btn" id="sv-cancel-form">إلغاء</button></div></form>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function render() {
+      setRoleUi();
+      renderList();
+      renderDetail();
+    }
+
+    document.querySelectorAll('input[name="sv-role"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        role = input.value === "admin" ? "admin" : "office";
+        openId = "";
+        cardFilter = "all";
+        history.replaceState(null, "", pageUrl(""));
+        document.getElementById("sv-form-card").hidden = true;
+        render();
+      });
+    });
+    document.getElementById("sv-bell").onclick = function () { odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role)); };
+    ["sv-search", "sv-branch", "sv-link", "sv-status"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", renderList);
+      document.getElementById(id).addEventListener("change", renderList);
+    });
+    document.getElementById("sv-clear").onclick = function () {
+      document.getElementById("sv-search").value = "";
+      document.getElementById("sv-branch").value = "all";
+      document.getElementById("sv-link").value = "all";
+      document.getElementById("sv-status").value = "all";
+      cardFilter = "all";
+      renderList();
+    };
+    document.getElementById("office-supervisors").addEventListener("click", function (event) {
+      var card = event.target.closest("[data-card]");
+      if (card) {
+        cardFilter = card.getAttribute("data-card");
+        renderList();
+        return;
+      }
+      var openBtn = event.target.closest("[data-open]");
+      if (openBtn) {
+        openId = openBtn.getAttribute("data-open");
+        history.replaceState(null, "", pageUrl(openId));
+        document.getElementById("sv-form-card").hidden = true;
+        renderDetail();
+        return;
+      }
+      if (event.target.closest("[data-close-detail]")) {
+        openId = "";
+        history.replaceState(null, "", pageUrl(""));
+        document.getElementById("sv-detail").hidden = true;
+        document.getElementById("sv-form-card").hidden = true;
+        return;
+      }
+      var userBtn = event.target.closest("[data-user]");
+      if (userBtn) {
+        odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(userBtn.getAttribute("data-user")));
+        return;
+      }
+      var centerBtn = event.target.closest("[data-center]");
+      if (centerBtn) {
+        odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(centerBtn.getAttribute("data-center")));
+        return;
+      }
+      var visitsBtn = event.target.closest("[data-visits]");
+      if (visitsBtn) {
+        odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+        return;
+      }
+      var assignBtn = event.target.closest("[data-assign]");
+      if (assignBtn && role === "office") {
+        renderAssignForm(find(assignBtn.getAttribute("data-assign")));
+        return;
+      }
+      var stopBtn = event.target.closest("[data-stop-assign]");
+      if (stopBtn && role === "office") {
+        var code = stopBtn.getAttribute("data-stop-assign");
+        assignments = assignments.map(function (item) {
+          return item.code === code ? Object.assign({}, item, { status: "موقوف", primary: "لا" }) : item;
+        });
+        persistAssignments();
+        toast("تم إيقاف التعيين.");
+        renderDetail();
+        renderList();
+        return;
+      }
+      if (event.target.id === "sv-cancel-form") {
+        document.getElementById("sv-form-card").hidden = true;
+        return;
+      }
+      var nav = event.target.closest("[data-nav]");
+      if (!nav) return;
+      var targetNav = nav.getAttribute("data-nav");
+      if (targetNav === "dashboard") odPreviewGo("office-dashboard-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "notifications") odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "centers") odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "circles") odPreviewGo("office-circles-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "khatm") odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "users") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "teachers") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "supervisors") odPreviewGo(pageUrl(""));
+      else if (targetNav === "inspectors") odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "assignments") odPreviewGo("office-assignments-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "requests") odPreviewGo("office-requests-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "transfers") odPreviewGo("office-transfers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "visits") odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "criteria") odPreviewGo("office-criteria-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "evaluations") odPreviewGo("office-evaluations-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "courses") odPreviewGo("office-courses-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "competitions") odPreviewGo("office-competitions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "schedules") odPreviewGo("office-schedules-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "exceptions") odPreviewGo("office-exceptions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "attendance") odPreviewGo("office-attendance-preview.html?role=" + encodeURIComponent(role));
+      else toast("هذه الصفحة ستُراجع لاحقاً.");
+    });
+    document.getElementById("office-supervisors").addEventListener("change", function (event) {
+      if (event.target.id === "sv-region") {
+        var current = find(openId);
+        if (current) document.getElementById("sv-centers").innerHTML = centerChecks(current, event.target.value);
+        return;
+      }
+      if (event.target.id === "sv-all-centers") {
+        document.querySelectorAll('#sv-form input[name="centerId"]').forEach(function (box) {
+          box.checked = event.target.checked;
+        });
+      }
+    });
+    document.getElementById("office-supervisors").addEventListener("submit", function (event) {
+      if (event.target.id !== "sv-form" || role !== "office") return;
+      event.preventDefault();
+      var row = find(openId);
+      if (!row) return;
+      var data = new FormData(event.target);
+      var region = String(data.get("region") || "");
+      var centerIds = data.getAll("centerId");
+      if (!region) {
+        toast("اختر المنطقة قبل حفظ التعيين.");
+        return;
+      }
+      if (!centerIds.length) {
+        toast("حدد مراكز المنطقة التي يشملها التعيين.");
+        return;
+      }
+      var primary = String(data.get("primary") || "لا");
+      if (primary === "نعم") {
+        assignments = assignments.map(function (item) {
+          return item.supervisorId === row.id ? Object.assign({}, item, { primary: "لا" }) : item;
+        });
+      }
+      centerIds.forEach(function (centerId, index) {
+        assignments.push({
+          code: "CSA-NEW-" + String(assignments.length + 1).padStart(2, "0"),
+          centerId: centerId,
+          supervisorId: row.id,
+          gender: expectedGender(row),
+          assignedDate: String(data.get("assignedDate") || "").trim(),
+          primary: primary === "نعم" && index === 0 ? "نعم" : "لا",
+          status: "نشط",
+          notes: String(data.get("notes") || "").trim()
+        });
+      });
+      persistAssignments();
+      document.getElementById("sv-form-card").hidden = true;
+      toast("تم حفظ تعيين المشرف.");
+      renderDetail();
+      renderList();
+    });
+
+    render();
+  })();
+</script>
+<script src="../js/preview-session.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

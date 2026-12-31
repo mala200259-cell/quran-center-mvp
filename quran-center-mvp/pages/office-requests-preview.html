@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var hash = location.hash || "";
+      var prefix = "#od-preview-sync=";
+      if (hash.indexOf(prefix) !== 0) return;
+      try {
+        var payload = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+        Object.keys(payload).forEach(function (key) {
+          if (key.indexOf("mvp-") === 0 && payload[key] != null) {
+            localStorage.setItem(key, payload[key]);
+          }
+        });
+      } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طلبات الإجازة</title>
+  <style>
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6F8; color: #080F16; overflow: hidden; }
+    #office-requests {
+      --od-dark: #080F16; --od-accent: #106B88; --od-bg: #F4F6F8; --od-surface: #FFFFFF; --od-ink: #080F16; --od-muted: #5C6770; --od-line: #E2E7EB;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden; direction: rtl;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 14px; line-height: 1.6; background: var(--od-bg); color: var(--od-ink);
+    }
+    #office-requests [hidden] { display: none !important; }
+    #office-requests .od-sitehead {
+      position: relative; display: flex; justify-content: space-between; align-items: center; gap: 28px; min-height: 158px; padding: 8px 24px; overflow: hidden;
+      background-color: var(--od-dark); background-image: url("../assets/office-pattern.png?v=44"); background-repeat: repeat-x; background-size: auto 100%; background-position: left center; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #office-requests .od-sitehead::before {
+      content: ""; position: absolute; inset: -20% -10%;
+      background: radial-gradient(ellipse 38% 90% at 20% 50%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 32% 80% at 76% 42%, rgba(255, 255, 255, 0.06), transparent 70%);
+      animation: od-head-drift 18s ease-in-out infinite alternate; pointer-events: none; z-index: 0;
+    }
+    #office-requests .od-head-mark { position: absolute; left: calc(50% - 36px); top: 50%; z-index: 1; height: 112px; width: auto; transform: translate(-50%, -50%); opacity: 0.2; pointer-events: none; }
+    #office-requests .od-logo, #office-requests .od-sitehead-meta { position: relative; z-index: 2; }
+    @keyframes od-head-drift { from { transform: translateX(3%); } to { transform: translateX(-3%); } }
+    @keyframes od-side-drift { from { background-position: 72% 0%, 18% 100%; } to { background-position: 28% 0%, 72% 100%; } }
+    @media (prefers-reduced-motion: reduce) { #office-requests .od-sitehead::before, #office-requests .od-sidebar { animation: none; } }
+    #office-requests .od-logo { display: block; height: 142px; width: auto; max-width: min(760px, 68vw); object-fit: contain; object-position: right center; }
+    #office-requests .od-sitehead-meta { display: flex; gap: 14px; align-items: center; margin-inline-start: auto; color: #FFFFFF; }
+    #office-requests .od-identity { display: flex; align-items: center; gap: 10px; max-width: min(240px, 28vw); }
+    #office-requests .od-identity-text { min-width: 0; }
+    #office-requests .od-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-requests .od-user, #office-requests .od-role { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+    #office-requests .od-user { font-weight: 600; }
+    #office-requests .od-role { color: #C5CED4; font-size: 12px; }
+    #office-requests .od-scope { padding-inline: 14px; border-inline-start: 1px solid rgba(255,255,255,0.16); color: #E7EEF2; font-size: 13px; white-space: nowrap; }
+    #office-requests .od-notify { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; background: transparent; color: #FFFFFF; cursor: pointer; }
+    #office-requests .od-notify svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #office-requests .od-notify:hover { background: rgba(255,255,255,0.08); }
+    #office-requests .od-notify-count { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--od-accent); color: #FFFFFF; font-size: 10px; font-weight: 700; }
+    #office-requests .od-preview-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--od-surface); border-bottom: 1px solid var(--od-line); color: var(--od-muted); font-size: 13px; min-height: 59px; box-sizing: border-box; }
+    #office-requests .od-preview-group, #office-requests .od-role-switch { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #office-requests .od-role-switch label { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border: 1px solid var(--od-line); border-radius: 6px; background: var(--od-bg); color: var(--od-ink); cursor: pointer; white-space: nowrap; }
+    #office-requests .od-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
+    #office-requests .od-sidebar {
+      background-color: var(--od-dark);
+      background-image: radial-gradient(ellipse 90% 42% at 50% 16%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 80% 38% at 42% 82%, rgba(255, 255, 255, 0.06), transparent 70%);
+      background-repeat: no-repeat; background-size: 170% 100%, 160% 100%; animation: od-side-drift 18s ease-in-out infinite alternate;
+      color: #FFFFFF; padding: 16px 12px 22px; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent;
+    }
+    #office-requests .od-sidebar::-webkit-scrollbar { width: 8px; }
+    #office-requests .od-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 8px; }
+    #office-requests .od-brand { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; padding: 2px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #office-requests .od-brand strong { font-size: 15px; font-weight: 600; }
+    #office-requests .od-brand span, #office-requests .od-nav-group { color: #C5CED4; font-size: 12px; }
+    #office-requests .od-nav-group { margin: 16px 10px 6px; color: #9AABBB; font-size: 11px; font-weight: 600; }
+    #office-requests .od-nav-item { display: block; width: 100%; text-align: right; border: 0; background: transparent; color: #E7EEF2; padding: 9px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+    #office-requests .od-nav-item.is-active { background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-requests .od-nav-item:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+    #office-requests .od-nav-item.is-active:hover { background: var(--od-accent); }
+    #office-requests .od-main { padding: 16px 18px 24px; overflow: auto; min-width: 0; }
+    #office-requests .od-banner, #office-requests .od-card { background: var(--od-surface); border: 1px solid var(--od-line); border-radius: 8px; padding: 14px 16px; }
+    #office-requests .od-banner { margin-bottom: 14px; color: var(--od-muted); }
+    #office-requests h1 { margin: 0 0 6px; font-size: 28px; }
+    #office-requests h2 { margin: 0 0 10px; font-size: 18px; }
+    #office-requests .od-lead { margin: 0 0 8px; color: var(--od-muted); }
+    #office-requests .od-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    #office-requests .od-toolbar label { display: flex; flex-direction: column; gap: 4px; color: var(--od-muted); font-size: 12px; }
+    #office-requests .od-toolbar input, #office-requests .od-toolbar select { box-sizing: border-box; min-width: 180px; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; color: var(--od-ink); background: #FFFFFF; }
+    #office-requests .od-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+    #office-requests .od-form label { display: grid; gap: 8px; font-weight: 600; min-width: 0; }
+    #office-requests .od-form input, #office-requests .od-form select, #office-requests .od-form textarea { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; background: #FFFFFF; }
+    #office-requests .od-form textarea { min-height: 84px; resize: vertical; }
+    #office-requests .od-span { grid-column: 1 / -1; }
+    #office-requests .od-card { margin-bottom: 14px; }
+    #office-requests #rq-table, #office-requests #rq-detail { overflow-x: auto; }
+    #office-requests table { width: 100%; border-collapse: collapse; }
+    #office-requests th, #office-requests td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--od-line); white-space: normal; vertical-align: middle; }
+    #office-requests #rq-table th:last-child, #office-requests #rq-table td:last-child { width: 1%; white-space: nowrap; padding-inline: 10px; }
+    #office-requests th { color: var(--od-muted); background: var(--od-bg); }
+    #office-requests .od-btn { box-sizing: border-box; border: 1px solid var(--od-line); background: #FFFFFF; color: var(--od-ink); border-radius: 6px; padding: 8px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
+    #office-requests #rq-table .od-btn { display: inline-block; }
+    #office-requests .od-btn:hover { border-color: var(--od-accent); color: var(--od-accent); }
+    #office-requests .od-btn-primary { background: var(--od-accent); color: #FFFFFF; border-color: var(--od-accent); }
+    #office-requests .od-btn-primary:hover { background: #0E5F78; color: #FFFFFF; }
+    #office-requests .od-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    #office-requests dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; margin: 0 0 16px; }
+    #office-requests dt { color: var(--od-muted); }
+    #office-requests dd { margin: 0; }
+    #office-requests .od-empty { padding: 28px 16px; color: var(--od-muted); text-align: center; }
+    #office-requests .od-note { margin: 0 0 12px; color: var(--od-muted); }
+    #office-requests .od-census { margin-bottom: 14px; }
+    #office-requests .od-census-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+    #office-requests .od-census-head h2 { margin: 0; }
+    #office-requests .od-census-head span { color: var(--od-muted); font-size: 12px; }
+    #office-requests .od-census-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    #office-requests .od-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: right; border: 1px solid var(--od-line); border-radius: 8px; background: #F7F9FA; color: var(--od-ink); padding: 14px 16px; cursor: pointer; font: inherit; }
+    #office-requests .od-stat:hover { background: #F7FBFC; border-color: var(--od-accent); }
+    #office-requests .od-stat.is-active { border-color: var(--od-accent); background: #FFFFFF; }
+    #office-requests .od-stat span { color: var(--od-muted); }
+    #office-requests .od-stat strong { font-size: 28px; line-height: 1.2; }
+    #office-requests .od-stat em { color: var(--od-muted); font-style: normal; font-size: 12px; }
+    #office-requests .od-confirm { margin-top: 14px; padding: 12px; background: var(--od-bg); border-radius: 6px; }
+    #office-requests .od-toast { position: fixed; left: 18px; bottom: 18px; background: var(--od-dark); color: #FFFFFF; border-radius: 8px; padding: 12px 14px; }
+    @media (max-width: 1100px) {
+      #office-requests .od-shell { grid-template-columns: 188px minmax(0, 1fr); }
+      #office-requests .od-sitehead { min-height: 116px; padding: 8px 16px; gap: 12px; }
+      #office-requests .od-logo { height: 96px; max-width: min(340px, 42vw); }
+      #office-requests .od-head-mark { left: calc(50% - 18px); height: 84px; }
+      #office-requests .od-identity { max-width: min(180px, 36vw); }
+      #office-requests .od-census-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      #office-requests .od-scope { display: none; }
+      #office-requests .od-logo { height: 78px; max-width: min(250px, 40vw); }
+      #office-requests .od-sitehead { min-height: 96px; }
+      #office-requests .od-head-mark { left: 50%; height: 68px; opacity: 0.16; }
+      #office-requests .od-form { grid-template-columns: 1fr; }
+    }
+    .od-preview-bar, .od-notify { display: none !important; }
+  </style>
+</head>
+<body>
+<div id="office-requests" dir="rtl" lang="ar">
+  <header class="od-sitehead">
+    <img class="od-head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+    <img class="od-logo" src="../assets/office-logo-transparent.png" alt="الهيئة العامة للأوقاف والشؤون الإسلامية — إدارة شؤون القرآن الكريم والسنة النبوية">
+    <div class="od-sitehead-meta">
+      <div class="od-identity">
+        <span class="od-avatar" id="rq-avatar">س</span>
+        <div class="od-identity-text">
+          <strong class="od-user" id="rq-user">سارة الفيتوري</strong>
+          <span class="od-role" id="rq-role">مدير المكتب</span>
+        </div>
+      </div>
+      <span class="od-scope" id="rq-scope">فرع طرابلس</span>
+      <button type="button" class="od-notify" id="rq-bell" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 9.2a5.6 5.6 0 0 1 11.2 0c0 4.1 1.2 5.4 1.2 5.4H5.2s1.2-1.3 1.2-5.4Z"></path><path d="M10 18.2a2 2 0 0 0 4 0"></path></svg>
+        <span class="od-notify-count" id="rq-count">3</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="od-preview-bar">
+    <div class="od-preview-group">
+      <span>معاينة حسب الصلاحية</span>
+      <div class="od-role-switch" role="radiogroup" aria-label="اختيار صلاحية العرض">
+        <label><input type="radio" name="rq-role" value="admin"> مدير النظام</label>
+        <label><input type="radio" name="rq-role" value="office" checked> مدير المكتب</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="od-shell">
+    <aside class="od-sidebar" aria-label="القائمة الجانبية">
+      <div class="od-brand">
+        <strong id="rq-brand">موقع المكتب</strong>
+        <span id="rq-brand-scope">فرع طرابلس</span>
+      </div>
+      <nav>
+        <p class="od-nav-group">الرئيسية</p>
+        <button type="button" class="od-nav-item" data-nav="dashboard">لوحة المتابعة</button>
+        <div id="rq-admin-nav" hidden>
+          <p class="od-nav-group">الإدارة العليا</p>
+        </div>
+        <p class="od-nav-group">الهيكل</p>
+        <button type="button" class="od-nav-item" data-nav="centers">المراكز</button>
+        <button type="button" class="od-nav-item" data-nav="circles">الحلقات</button>
+        <p class="od-nav-group">الكادر</p>
+        <button type="button" class="od-nav-item" data-nav="users">المستخدمون</button>
+        <button type="button" class="od-nav-item" data-nav="supervisors">المشرفون</button>
+        <p class="od-nav-group">الدوام والاعتماد</p>
+        <button type="button" class="od-nav-item" data-nav="attendance">الحضور</button>
+        <button type="button" class="od-nav-item is-active" data-nav="requests">طلبات الإجازة</button>
+        <p class="od-nav-group">الميدان</p>
+        <button type="button" class="od-nav-item" data-nav="visits">الزيارات</button>
+        <p class="od-nav-group">الحساب</p>
+        <button type="button" class="od-nav-item" data-mvp-logout>تسجيل الخروج</button>
+      </nav>
+    </aside>
+
+    <main class="od-main">
+      <p class="od-banner">المعلم يقدّم طلب الإجازة من التطبيق، ويصل قرار المكتب إليه في صفحة الطلبات.</p>
+      <div>
+        <h1>طلبات الإجازة</h1>
+        <p class="od-lead" id="rq-lead">افتح الطلب للاطلاع على السبب والمدة قبل الموافقة أو الرفض.</p>
+      </div>
+
+      <section class="od-card" id="rq-detail" hidden></section>
+      <section class="od-census" id="rq-census" aria-label="أعداد الطلبات"></section>
+
+      <div class="od-toolbar">
+        <label>بحث<input id="rq-search" type="search" placeholder="المعلم أو المركز أو الحلقة"></label>
+        <label id="rq-branch-wrap">الفرع
+          <select id="rq-branch">
+            <option value="all">كل الفروع</option>
+            <option value="طرابلس">طرابلس</option>
+            <option value="بنغازي">بنغازي</option>
+            <option value="مصراتة">مصراتة</option>
+            <option value="الزاوية">الزاوية</option>
+          </select>
+        </label>
+        <label style="display:none">نوع الطلب
+          <select id="rq-type">
+            <option value="all">كل الأنواع</option>
+            <option value="إجازة">إجازة</option>
+            <option value="شكوى">شكوى</option>
+          </select>
+        </label>
+        <label>الحالة
+          <select id="rq-status">
+            <option value="all">كل الحالات</option>
+            <option value="معلق">معلق</option>
+            <option value="معتمد">معتمد</option>
+            <option value="مرفوض">مرفوض</option>
+          </select>
+        </label>
+        <button type="button" class="od-btn" id="rq-clear">إزالة الفلاتر</button>
+      </div>
+
+      <section class="od-card" id="rq-table"></section>
+    </main>
+  </div>
+  <div class="od-toast" id="rq-toast" hidden role="status"></div>
+</div>
+<script src="../js/mvp-data.js"></script>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var role = "office";
+    var openId = params.get("id") || "";
+    var cardFilter = "all";
+    var teachers = {};
+    mvp.teachers().forEach(function (u) { teachers[u.id] = u; });
+    var requests = [];
+    function readJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || "null") || fallback; } catch (e) { return fallback; }
+    }
+    var storedUsers = readJson("mvp-users", null);
+    if (storedUsers && storedUsers.length) {
+      storedUsers.forEach(function (row) {
+        if (teachers[row.id] && row.teacherClass) teachers[row.id].teacherClass = row.teacherClass;
+      });
+    }
+    var storedRequests = readJson("mvp-requests", null);
+    if (storedRequests && storedRequests.length) {
+      storedRequests.forEach(function (row) {
+        var index = -1;
+        requests.forEach(function (item, i) { if (item.id === row.id) index = i; });
+        if (index === -1) requests.push(row);
+        else requests[index] = Object.assign({}, requests[index], row);
+      });
+    }
+    var savedDecisions = readJson("mvp-decisions", {});
+    requests.forEach(function (row) {
+      if (savedDecisions[row.id] && row.status === "معلق") row.status = savedDecisions[row.id];
+    });
+
+    function toast(text) {
+      var el = document.getElementById("rq-toast");
+      el.hidden = false; el.textContent = text;
+      setTimeout(function () { el.hidden = true; }, 2800);
+    }
+    function field(label, value) { return "<dt>" + label + "</dt><dd>" + (value || "—") + "</dd>"; }
+    function teacherOf(id) { return teachers[id] || { id: id, code: "", name: "—", branch: "", teacherClass: "" }; }
+    function pageUrl(id) {
+      var url = "office-requests-preview.html?role=" + encodeURIComponent(role);
+      if (id) url += "&id=" + encodeURIComponent(id);
+      return url;
+    }
+    function scoped() {
+      return requests.filter(function (row) {
+        if (row.type !== "إجازة") return false;
+        if (role === "office") return row.branch === "طرابلس";
+        return true;
+      });
+    }
+    function find(id) { return scoped().filter(function (row) { return row.id === id; })[0]; }
+    function persist() {
+      localStorage.setItem("mvp-requests", JSON.stringify(requests));
+      var map = readJson("mvp-decisions", {});
+      requests.forEach(function (row) { map[row.id] = row.status; });
+      localStorage.setItem("mvp-decisions", JSON.stringify(map));
+    }
+    function syncNotifyCount() {
+      var defaults = role === "admin" ? { n5: true, n6: true, n7: true, n8: false } : { n1: true, n2: true, n3: true, n4: false };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem("mvp-notifications") || "{}"); } catch (e) { map = {}; }
+      var count = 0;
+      Object.keys(defaults).forEach(function (id) {
+        var unread = defaults[id];
+        if (map[id] === 1) unread = false;
+        if (map[id] === 0) unread = true;
+        if (unread) count += 1;
+      });
+      var badge = document.getElementById("rq-count");
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      document.getElementById("rq-bell").setAttribute("aria-label", count ? "الإشعارات، " + count + " غير مقروءة" : "الإشعارات");
+    }
+    function setRoleUi() {
+      var admin = role === "admin";
+      document.getElementById("rq-avatar").textContent = admin ? "أ" : "س";
+      document.getElementById("rq-user").textContent = admin ? "أحمد المبروك" : "سارة الفيتوري";
+      document.getElementById("rq-role").textContent = admin ? "مدير النظام" : "مدير المكتب";
+      document.getElementById("rq-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("rq-brand").textContent = admin ? "إدارة النظام" : "موقع المكتب";
+      document.getElementById("rq-brand-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("rq-admin-nav").hidden = !admin;
+      document.getElementById("rq-branch-wrap").hidden = !admin;
+      document.getElementById("rq-lead").textContent = admin
+        ? "اطّلع على طلبات الإجازة والشكاوى في كل الفروع. القرار مسؤولية مكتب الفرع."
+        : "افتح الطلب للاطلاع على السبب والمدة قبل الموافقة أو الرفض.";
+      document.querySelector('input[name="rq-role"][value="' + role + '"]').checked = true;
+      syncNotifyCount();
+    }
+    function filtered() {
+      var q = document.getElementById("rq-search").value.trim();
+      var branch = document.getElementById("rq-branch").value;
+      var type = document.getElementById("rq-type").value;
+      var status = document.getElementById("rq-status").value;
+      return scoped().filter(function (row) {
+        var teacher = teacherOf(row.teacherId);
+        if (role === "admin" && branch !== "all" && row.branch !== branch) return false;
+        if (type !== "all" && row.type !== type) return false;
+        if (status !== "all" && row.status !== status) return false;
+        if (cardFilter !== "all" && row.status !== cardFilter) return false;
+        if (q && (teacher.name + " " + row.center + " " + row.circle + " " + row.type + " " + row.code + " " + teacher.code).indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function renderCards() {
+      var rows = scoped();
+      var pending = rows.filter(function (row) { return row.status === "معلق"; }).length;
+      var approved = rows.filter(function (row) { return row.status === "معتمد"; }).length;
+      var rejected = rows.filter(function (row) { return row.status === "مرفوض"; }).length;
+      document.getElementById("rq-census").innerHTML = '<div class="od-census-head"><h2>' + (role === "admin" ? "أعداد كل الفروع" : "أعداد فرع طرابلس") + '</h2></div><div class="od-census-grid">'
+        + '<button type="button" class="od-stat' + (cardFilter === "all" ? " is-active" : "") + '" data-card="all"><span>إجمالي الطلبات</span><strong>' + rows.length + '</strong><em>عرض كل الطلبات</em></button>'
+        + '<button type="button" class="od-stat' + (cardFilter === "معلق" ? " is-active" : "") + '" data-card="معلق"><span>معلّقة</span><strong>' + pending + '</strong><em>عرض الطلبات المعلّقة</em></button>'
+        + '<button type="button" class="od-stat' + (cardFilter === "معتمد" ? " is-active" : "") + '" data-card="معتمد"><span>معتمدة</span><strong>' + approved + '</strong><em>عرض الطلبات المعتمدة</em></button>'
+        + '<button type="button" class="od-stat' + (cardFilter === "مرفوض" ? " is-active" : "") + '" data-card="مرفوض"><span>مرفوضة</span><strong>' + rejected + '</strong><em>عرض الطلبات المرفوضة</em></button>'
+        + "</div>";
+    }
+    function renderList() {
+      renderCards();
+      var rows = filtered();
+      var box = document.getElementById("rq-table");
+      if (!rows.length) {
+        box.innerHTML = '<div class="od-empty">لا توجد طلبات مطابقة للفلاتر الحالية.</div>';
+        return;
+      }
+      var head = role === "admin"
+        ? "<th>المعلم</th><th>الفرع</th><th>المركز</th><th>الحلقة</th><th>نوع الطلب</th><th>من</th><th>إلى</th><th>الحالة</th><th>الإجراء</th>"
+        : "<th>المعلم</th><th>المركز</th><th>الحلقة</th><th>نوع الطلب</th><th>من</th><th>إلى</th><th>الحالة</th><th>الإجراء</th>";
+      var body = rows.map(function (row) {
+        var teacher = teacherOf(row.teacherId);
+        var cells = "<td>" + teacher.name + "</td>";
+        if (role === "admin") cells += "<td>" + row.branch + "</td>";
+        cells += "<td>" + row.center + "</td><td>" + row.circle + "</td><td>" + row.type + "</td><td>" + (row.start || "—") + "</td><td>" + (row.end || "—") + "</td><td>" + row.status + "</td>";
+        cells += '<td><button type="button" class="od-btn" data-open="' + row.id + '">فتح الطلب</button></td>';
+        return "<tr>" + cells + "</tr>";
+      }).join("");
+      box.innerHTML = "<h2>قائمة الطلبات</h2><table><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    }
+    function renderDetail() {
+      var box = document.getElementById("rq-detail");
+      var row = openId ? find(openId) : null;
+      if (!row) { box.hidden = true; return; }
+      box.hidden = false;
+      var teacher = teacherOf(row.teacherId);
+      var facts = field("رمز الطلب", row.code) + field("نوع الطلب", row.type) + field("المعلم", teacher.name)
+        + field("رمز المعلم", teacher.code) + field("التصنيف", teacher.teacherClass) + field("المركز", row.center)
+        + field("الفرع", row.branch) + field("الحلقة", row.circle) + field("من", row.start) + field("إلى", row.end)
+        + field("الوصف", row.description) + field("الحالة", row.status) + field("تاريخ التقديم", row.createdAt)
+        + field("راجعه", row.reviewedBy) + field("تاريخ المراجعة", row.reviewedAt) + field("ملاحظات المراجعة", row.reviewNotes);
+      var reviewForm = "";
+      var actions = '<div class="od-actions"><button type="button" class="od-btn" data-teacher="' + teacher.id + '">فتح ملف المعلم</button>';
+      if (role === "office" && row.status === "معلق") {
+        reviewForm = '<div class="od-form"><label class="od-span">ملاحظات المراجعة<textarea id="rq-review-notes" placeholder="مطلوبة عند الرفض"></textarea></label></div>';
+        actions += '<button type="button" class="od-btn od-btn-primary" data-act="approve">موافقة</button><button type="button" class="od-btn" data-act="reject">رفض</button>';
+      }
+      actions += '<button type="button" class="od-btn" data-close-detail>إغلاق الطلب</button></div>';
+      var note = role === "admin"
+        ? "مدير النظام يطّلع على الطلب. الموافقة والرفض مسؤولية مكتب الفرع."
+        : "الطلب يصل من المعلم. الرفض يحتاج ملاحظة مراجعة.";
+      box.innerHTML = "<h2>" + teacher.name + " — " + row.type + "</h2><p class=\"od-note\">" + note + "</p><dl>" + facts + "</dl>" + reviewForm + actions + '<div class="od-confirm" id="rq-confirm" hidden></div>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function render() {
+      setRoleUi();
+      renderList();
+      renderDetail();
+    }
+
+    document.querySelectorAll('input[name="rq-role"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        role = input.value === "admin" ? "admin" : "office";
+        openId = "";
+        cardFilter = "all";
+        history.replaceState(null, "", pageUrl(""));
+        render();
+      });
+    });
+    document.getElementById("rq-bell").onclick = function () { odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role)); };
+    ["rq-search", "rq-branch", "rq-type", "rq-status"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function () { openId = ""; renderList(); renderDetail(); });
+      document.getElementById(id).addEventListener("change", function () { openId = ""; renderList(); renderDetail(); });
+    });
+    document.getElementById("rq-clear").onclick = function () {
+      document.getElementById("rq-search").value = "";
+      document.getElementById("rq-branch").value = "all";
+      document.getElementById("rq-type").value = "all";
+      document.getElementById("rq-status").value = "all";
+      cardFilter = "all";
+      openId = "";
+      renderList();
+      renderDetail();
+    };
+    document.getElementById("office-requests").addEventListener("click", function (event) {
+      var card = event.target.closest("[data-card]");
+      if (card) {
+        cardFilter = card.getAttribute("data-card");
+        renderList();
+        return;
+      }
+      var openBtn = event.target.closest("[data-open]");
+      if (openBtn) {
+        openId = openBtn.getAttribute("data-open");
+        history.replaceState(null, "", pageUrl(openId));
+        renderDetail();
+        return;
+      }
+      if (event.target.closest("[data-close-detail]")) {
+        openId = "";
+        history.replaceState(null, "", pageUrl(""));
+        document.getElementById("rq-detail").hidden = true;
+        return;
+      }
+      var teacherBtn = event.target.closest("[data-teacher]");
+      if (teacherBtn) {
+        odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(teacherBtn.getAttribute("data-teacher")));
+        return;
+      }
+      if (event.target.id === "rq-no") {
+        document.getElementById("rq-confirm").hidden = true;
+        return;
+      }
+      if (event.target.id === "rq-yes") {
+        var current = find(openId);
+        var action = document.getElementById("rq-confirm").getAttribute("data-pending-act");
+        var reviewNotes = ((document.getElementById("rq-review-notes") || {}).value || "").trim();
+        if (!current) return;
+        if (action === "reject" && !reviewNotes) {
+          toast("اكتب ملاحظة المراجعة قبل الرفض.");
+          return;
+        }
+        current.status = action === "reject" ? "مرفوض" : "معتمد";
+        current.reviewedBy = "سارة الفيتوري";
+        current.reviewedAt = mvp.stamp();
+        current.reviewNotes = reviewNotes;
+        persist();
+        toast(current.status === "معتمد" ? "تم اعتماد الطلب." : "تم رفض الطلب.");
+        render();
+        return;
+      }
+      var actBtn = event.target.closest("[data-act]");
+      if (actBtn && role === "office") {
+        var row = find(openId);
+        var notes = ((document.getElementById("rq-review-notes") || {}).value || "").trim();
+        if (!row || row.status !== "معلق") return;
+        if (actBtn.getAttribute("data-act") === "reject" && !notes) {
+          toast("اكتب ملاحظة المراجعة قبل الرفض.");
+          return;
+        }
+        var confirm = document.getElementById("rq-confirm");
+        confirm.hidden = false;
+        confirm.setAttribute("data-pending-act", actBtn.getAttribute("data-act"));
+        confirm.innerHTML = "<strong>تأكيد القرار</strong><p>راجع القرار قبل التأكيد.</p><div class=\"od-actions\"><button type=\"button\" class=\"od-btn od-btn-primary\" id=\"rq-yes\">تأكيد</button><button type=\"button\" class=\"od-btn\" id=\"rq-no\">إلغاء</button></div>";
+        return;
+      }
+      var nav = event.target.closest("[data-nav]");
+      if (!nav) return;
+      var targetNav = nav.getAttribute("data-nav");
+      if (targetNav === "dashboard") odPreviewGo("office-dashboard-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "notifications") odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "centers") odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "circles") odPreviewGo("office-circles-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "khatm") odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "users") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "teachers") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "supervisors") odPreviewGo("office-supervisors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "inspectors") odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "assignments") odPreviewGo("office-assignments-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "schedules") odPreviewGo("office-schedules-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "exceptions") odPreviewGo("office-exceptions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "attendance") odPreviewGo("office-attendance-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "requests") odPreviewGo(pageUrl(""));
+      else if (targetNav === "transfers") odPreviewGo("office-transfers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "visits") odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "criteria") odPreviewGo("office-criteria-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "evaluations") odPreviewGo("office-evaluations-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "courses") odPreviewGo("office-courses-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "competitions") odPreviewGo("office-competitions-preview.html?role=" + encodeURIComponent(role));
+      else toast("هذه الصفحة ستُراجع لاحقاً.");
+    });
+
+    render();
+  })();
+</script>
+<script src="../js/preview-session.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var hash = location.hash || "";
+      var prefix = "#od-preview-sync=";
+      if (hash.indexOf(prefix) !== 0) return;
+      try {
+        var payload = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+        Object.keys(payload).forEach(function (key) {
+          if (key.indexOf("mvp-") === 0 && payload[key] != null) {
+            localStorage.setItem(key, payload[key]);
+          }
+        });
+      } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الحضور</title>
+  <style>
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; src: url("../assets/fonts/ibm-plex-sans-arabic-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #F4F6F8; color: #080F16; overflow: hidden; }
+    #office-attendance {
+      --od-dark: #080F16; --od-accent: #106B88; --od-bg: #F4F6F8; --od-surface: #FFFFFF; --od-ink: #080F16; --od-muted: #5C6770; --od-line: #E2E7EB;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden; direction: rtl;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 14px; line-height: 1.6; background: var(--od-bg); color: var(--od-ink);
+    }
+    #office-attendance [hidden] { display: none !important; }
+    #office-attendance .od-sitehead {
+      position: relative; display: flex; justify-content: space-between; align-items: center; gap: 28px; min-height: 158px; padding: 8px 24px; overflow: hidden;
+      background-color: var(--od-dark); background-image: url("../assets/office-pattern.png?v=44"); background-repeat: repeat-x; background-size: auto 100%; background-position: left center; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #office-attendance .od-sitehead::before {
+      content: ""; position: absolute; inset: -20% -10%;
+      background: radial-gradient(ellipse 38% 90% at 20% 50%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 32% 80% at 76% 42%, rgba(255, 255, 255, 0.06), transparent 70%);
+      animation: od-head-drift 18s ease-in-out infinite alternate; pointer-events: none; z-index: 0;
+    }
+    #office-attendance .od-head-mark { position: absolute; left: calc(50% - 36px); top: 50%; z-index: 1; height: 112px; width: auto; transform: translate(-50%, -50%); opacity: 0.2; pointer-events: none; }
+    #office-attendance .od-logo, #office-attendance .od-sitehead-meta { position: relative; z-index: 2; }
+    @keyframes od-head-drift { from { transform: translateX(3%); } to { transform: translateX(-3%); } }
+    @keyframes od-side-drift { from { background-position: 72% 0%, 18% 100%; } to { background-position: 28% 0%, 72% 100%; } }
+    @media (prefers-reduced-motion: reduce) { #office-attendance .od-sitehead::before, #office-attendance .od-sidebar { animation: none; } }
+    #office-attendance .od-logo { display: block; height: 142px; width: auto; max-width: min(760px, 68vw); object-fit: contain; object-position: right center; }
+    #office-attendance .od-sitehead-meta { display: flex; gap: 14px; align-items: center; margin-inline-start: auto; color: #FFFFFF; }
+    #office-attendance .od-identity { display: flex; align-items: center; gap: 10px; max-width: min(240px, 28vw); }
+    #office-attendance .od-identity-text { min-width: 0; }
+    #office-attendance .od-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-attendance .od-user, #office-attendance .od-role { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+    #office-attendance .od-user { font-weight: 600; }
+    #office-attendance .od-role { color: #C5CED4; font-size: 12px; }
+    #office-attendance .od-scope { padding-inline: 14px; border-inline-start: 1px solid rgba(255,255,255,0.16); color: #E7EEF2; font-size: 13px; white-space: nowrap; }
+    #office-attendance .od-notify { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; background: transparent; color: #FFFFFF; cursor: pointer; }
+    #office-attendance .od-notify svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    #office-attendance .od-notify:hover { background: rgba(255,255,255,0.08); }
+    #office-attendance .od-notify-count { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--od-accent); color: #FFFFFF; font-size: 10px; font-weight: 700; }
+    #office-attendance .od-preview-bar { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: var(--od-surface); border-bottom: 1px solid var(--od-line); color: var(--od-muted); font-size: 13px; min-height: 59px; box-sizing: border-box; }
+    #office-attendance .od-preview-group, #office-attendance .od-role-switch { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #office-attendance .od-role-switch label { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border: 1px solid var(--od-line); border-radius: 6px; background: var(--od-bg); color: var(--od-ink); cursor: pointer; white-space: nowrap; }
+    #office-attendance .od-shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; overflow: hidden; }
+    #office-attendance .od-sidebar {
+      background-color: var(--od-dark);
+      background-image: radial-gradient(ellipse 90% 42% at 50% 16%, rgba(16, 107, 136, 0.34), transparent 68%), radial-gradient(ellipse 80% 38% at 42% 82%, rgba(255, 255, 255, 0.06), transparent 70%);
+      background-repeat: no-repeat; background-size: 170% 100%, 160% 100%; animation: od-side-drift 18s ease-in-out infinite alternate;
+      color: #FFFFFF; padding: 16px 12px 22px; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent;
+    }
+    #office-attendance .od-sidebar::-webkit-scrollbar { width: 8px; }
+    #office-attendance .od-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 8px; }
+    #office-attendance .od-brand { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; padding: 2px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #office-attendance .od-brand strong { font-size: 15px; font-weight: 600; }
+    #office-attendance .od-brand span, #office-attendance .od-nav-group { color: #C5CED4; font-size: 12px; }
+    #office-attendance .od-nav-group { margin: 16px 10px 6px; color: #9AABBB; font-size: 11px; font-weight: 600; }
+    #office-attendance .od-nav-item { display: block; width: 100%; text-align: right; border: 0; background: transparent; color: #E7EEF2; padding: 9px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+    #office-attendance .od-nav-item.is-active { background: var(--od-accent); color: #FFFFFF; font-weight: 600; }
+    #office-attendance .od-nav-item:hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
+    #office-attendance .od-nav-item.is-active:hover { background: var(--od-accent); }
+    #office-attendance .od-main { padding: 16px 18px 24px; overflow: auto; min-width: 0; }
+    #office-attendance .od-banner, #office-attendance .od-card { background: var(--od-surface); border: 1px solid var(--od-line); border-radius: 8px; padding: 14px 16px; }
+    #office-attendance .od-banner { margin-bottom: 14px; color: var(--od-muted); }
+    #office-attendance h1 { margin: 0 0 6px; font-size: 28px; }
+    #office-attendance h2 { margin: 0 0 10px; font-size: 18px; }
+    #office-attendance .od-lead { margin: 0 0 8px; color: var(--od-muted); }
+    #office-attendance .od-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    #office-attendance .od-toolbar label { display: flex; flex-direction: column; gap: 4px; color: var(--od-muted); font-size: 12px; }
+    #office-attendance .od-toolbar input, #office-attendance .od-toolbar select { min-width: 180px; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; color: var(--od-ink); background: #FFFFFF; }
+    #office-attendance .od-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+    #office-attendance .od-form label { display: grid; gap: 8px; font-weight: 600; min-width: 0; }
+    #office-attendance .od-form input, #office-attendance .od-form select, #office-attendance .od-form textarea { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; border: 1px solid var(--od-line); border-radius: 6px; padding: 8px 10px; font: inherit; background: #FFFFFF; }
+    #office-attendance #at-calendar h2 { margin-top: 22px; }
+    #office-attendance #at-calendar h2:first-child { margin-top: 0; }
+    #office-attendance #at-calendar table { margin-bottom: 14px; }
+    #office-attendance #at-calendar .od-form { margin-top: 12px; }
+    #office-attendance .od-span { grid-column: 1 / -1; }
+    #office-attendance .od-card { margin-bottom: 14px; }
+    #office-attendance #at-table, #office-attendance #at-detail { overflow-x: auto; }
+    #office-attendance table { width: 100%; border-collapse: collapse; }
+    #office-attendance th, #office-attendance td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--od-line); white-space: normal; vertical-align: middle; }
+    #office-attendance #at-table th:last-child, #office-attendance #at-table td:last-child { width: 1%; white-space: nowrap; padding-inline: 10px; }
+    #office-attendance th { color: var(--od-muted); background: var(--od-bg); }
+    #office-attendance .od-btn { box-sizing: border-box; border: 1px solid var(--od-line); background: #FFFFFF; color: var(--od-ink); border-radius: 6px; padding: 8px 12px; cursor: pointer; font: inherit; white-space: nowrap; }
+    #office-attendance #at-table .od-btn { display: inline-block; }
+    #office-attendance .od-btn:hover { border-color: var(--od-accent); color: var(--od-accent); }
+    #office-attendance .od-btn-primary { background: var(--od-accent); color: #FFFFFF; border-color: var(--od-accent); }
+    #office-attendance .od-btn-primary:hover { background: #0E5F78; color: #FFFFFF; }
+    #office-attendance .od-back-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; }
+    #office-attendance .od-back-icon svg { width: 20px; height: 20px; }
+    #office-attendance .od-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    #office-attendance dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; margin: 0 0 16px; }
+    #office-attendance dt { color: var(--od-muted); }
+    #office-attendance dd { margin: 0; }
+    #office-attendance .od-empty { padding: 28px 16px; color: var(--od-muted); text-align: center; }
+    #office-attendance .od-note { margin: 0 0 12px; color: var(--od-muted); }
+    #office-attendance .od-census { margin-bottom: 14px; }
+    #office-attendance .od-census-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+    #office-attendance .od-census-head h2 { margin: 0; }
+    #office-attendance .od-census-head span { color: var(--od-muted); font-size: 12px; }
+    #office-attendance .od-census-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    #office-attendance .od-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: right; border: 1px solid var(--od-line); border-radius: 8px; background: #F7F9FA; color: var(--od-ink); padding: 14px 16px; cursor: pointer; font: inherit; }
+    #office-attendance .od-stat:hover { background: #F7FBFC; border-color: var(--od-accent); }
+    #office-attendance .od-stat.is-active { border-color: var(--od-accent); background: #FFFFFF; }
+    #office-attendance .od-stat span { color: var(--od-muted); }
+    #office-attendance .od-stat strong { font-size: 28px; line-height: 1.2; }
+    #office-attendance .od-stat em { color: var(--od-muted); font-style: normal; font-size: 12px; }
+    #office-attendance .od-confirm { margin-top: 14px; padding: 12px; background: var(--od-bg); border-radius: 6px; }
+    #office-attendance .od-toast { position: fixed; left: 18px; bottom: 18px; background: var(--od-dark); color: #FFFFFF; border-radius: 8px; padding: 12px 14px; }
+    @media (max-width: 1100px) {
+      #office-attendance .od-shell { grid-template-columns: 188px minmax(0, 1fr); }
+      #office-attendance .od-sitehead { min-height: 116px; padding: 8px 16px; gap: 12px; }
+      #office-attendance .od-logo { height: 96px; max-width: min(340px, 42vw); }
+      #office-attendance .od-head-mark { left: calc(50% - 18px); height: 84px; }
+      #office-attendance .od-identity { max-width: min(180px, 36vw); }
+      #office-attendance .od-census-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      #office-attendance .od-sitehead, #office-attendance .od-preview-bar, #office-attendance .od-sidebar, #office-attendance .od-toolbar, #office-attendance .od-census, #office-attendance #at-period, #office-attendance #at-calendar, #office-attendance .od-actions, #office-attendance .od-toast { display: none !important; }
+      #office-attendance, #office-attendance .od-shell, #office-attendance .od-main { height: auto; overflow: visible; display: block; }
+    }
+    @media (max-width: 720px) {
+      #office-attendance .od-scope { display: none; }
+      #office-attendance .od-logo { height: 78px; max-width: min(250px, 40vw); }
+      #office-attendance .od-sitehead { min-height: 96px; }
+      #office-attendance .od-head-mark { left: 50%; height: 68px; opacity: 0.16; }
+      #office-attendance .od-form { grid-template-columns: 1fr; }
+    }
+    .od-preview-bar, .od-notify { display: none !important; }
+  </style>
+</head>
+<body>
+<div id="office-attendance" dir="rtl" lang="ar">
+  <header class="od-sitehead">
+    <img class="od-head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+    <img class="od-logo" src="../assets/office-logo-transparent.png" alt="الهيئة العامة للأوقاف والشؤون الإسلامية — إدارة شؤون القرآن الكريم والسنة النبوية">
+    <div class="od-sitehead-meta">
+      <div class="od-identity">
+        <span class="od-avatar" id="at-avatar">س</span>
+        <div class="od-identity-text">
+          <strong class="od-user" id="at-user">سارة الفيتوري</strong>
+          <span class="od-role" id="at-role">مدير المكتب</span>
+        </div>
+      </div>
+      <span class="od-scope" id="at-scope">فرع طرابلس</span>
+      <button type="button" class="od-notify" id="at-bell" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 9.2a5.6 5.6 0 0 1 11.2 0c0 4.1 1.2 5.4 1.2 5.4H5.2s1.2-1.3 1.2-5.4Z"></path><path d="M10 18.2a2 2 0 0 0 4 0"></path></svg>
+        <span class="od-notify-count" id="at-count">3</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="od-preview-bar">
+    <div class="od-preview-group">
+      <span>معاينة حسب الصلاحية</span>
+      <div class="od-role-switch" role="radiogroup" aria-label="اختيار صلاحية العرض">
+        <label><input type="radio" name="at-role" value="admin"> مدير النظام</label>
+        <label><input type="radio" name="at-role" value="office" checked> مدير المكتب</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="od-shell">
+    <aside class="od-sidebar" aria-label="القائمة الجانبية">
+      <div class="od-brand">
+        <strong id="at-brand">موقع المكتب</strong>
+        <span id="at-brand-scope">فرع طرابلس</span>
+      </div>
+      <nav>
+        <p class="od-nav-group">الرئيسية</p>
+        <button type="button" class="od-nav-item" data-nav="dashboard">لوحة المتابعة</button>
+        <div id="at-admin-nav" hidden>
+          <p class="od-nav-group">الإدارة العليا</p>
+        </div>
+        <p class="od-nav-group">الهيكل</p>
+        <button type="button" class="od-nav-item" data-nav="centers">المراكز</button>
+        <button type="button" class="od-nav-item" data-nav="circles">الحلقات</button>
+        <p class="od-nav-group">الكادر</p>
+        <button type="button" class="od-nav-item" data-nav="users">المستخدمون</button>
+        <button type="button" class="od-nav-item" data-nav="supervisors">المشرفون</button>
+        <p class="od-nav-group">الدوام والاعتماد</p>
+        <button type="button" class="od-nav-item is-active" data-nav="attendance">الحضور</button>
+        <button type="button" class="od-nav-item" data-nav="requests">طلبات الإجازة</button>
+        <p class="od-nav-group">الميدان</p>
+        <button type="button" class="od-nav-item" data-nav="visits">الزيارات</button>
+        <p class="od-nav-group">الحساب</p>
+        <button type="button" class="od-nav-item" data-mvp-logout>تسجيل الخروج</button>
+      </nav>
+    </aside>
+
+    <main class="od-main">
+      <p class="od-banner">المعلم يسجّل الحضور من التطبيق عند وصوله إلى المركز، ويسجّل الانصراف عند المغادرة.</p>
+      <div>
+        <h1>الحضور</h1>
+        <p class="od-lead" id="at-lead">اختر الشهر، ثم افتح شهر المعلم لمراجعة كل يوم.</p>
+      </div>
+
+      <section class="od-card" id="at-period" hidden></section>
+      <section class="od-card" id="at-calendar" hidden></section>
+      <section class="od-card" id="at-detail" hidden></section>
+      <section class="od-census" id="at-census" aria-label="أعداد الحضور"></section>
+
+      <div class="od-toolbar">
+        <label>بحث<input id="at-search" type="search" placeholder="المعلم أو المركز أو الحلقة"></label>
+        <label>الشهر<input id="at-month" type="month" value="2026-12"></label>
+        <label id="at-branch-wrap">الفرع
+          <select id="at-branch">
+            <option value="all">كل الفروع</option>
+            <option value="طرابلس">طرابلس</option>
+            <option value="بنغازي">بنغازي</option>
+            <option value="مصراتة">مصراتة</option>
+            <option value="الزاوية">الزاوية</option>
+          </select>
+        </label>
+        <label>التصنيف
+          <select id="at-class">
+            <option value="all">كل التصنيفات</option>
+            <option value="مصنف">مصنف</option>
+            <option value="مكافأة">مكافأة</option>
+          </select>
+        </label>
+        <label>حالة الشهر
+          <select id="at-status">
+            <option value="all">الكل</option>
+            <option value="short">لديه ساعات قصيرة</option>
+            <option value="open">لديه دخول بلا خروج</option>
+            <option value="extra">لديه أيام غياب</option>
+          </select>
+        </label>
+        <button type="button" class="od-btn" id="at-clear">إزالة الفلاتر</button>
+        <button type="button" class="od-btn" id="at-print">طباعة كشف الشهر</button>
+      </div>
+
+      <section class="od-card" id="at-table"></section>
+    </main>
+  </div>
+  <div class="od-toast" id="at-toast" hidden role="status"></div>
+</div>
+<script src="../js/mvp-data.js"></script>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var role = "office";
+    var openId = params.get("id") || "";
+    var cardFilter = "all";
+    var pendingPeriod = "";
+
+    var teachers = mvp.teachers().map(function (u) {
+      var c = mvp.circleOf(u);
+      return c ? Object.assign({}, u, { center: c.center, circle: c.name, circleId: c.id, schedule: c.schedule || [], since: c.since || "" }) : null;
+    }).filter(Boolean);
+    var centers = mvp.get("centers");
+    var periods = {};
+    var records = mvp.get("teacher-attendance");
+    var leaves = mvp.get("requests").filter(function (r) { return r.status === "معتمد"; });
+    function pad2(value) { return (value < 10 ? "0" : "") + value; }
+    var holidays = [], weatherDays = [], ramadan = {};
+
+    function readJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || "null") || fallback; } catch (e) { return fallback; }
+    }
+    function attendanceMode(value) {
+      return value === "تقليدي" ? "تقليدي" : "رقمي";
+    }
+    teachers = teachers.map(function (row) {
+      return Object.assign({}, row, { attendance: "رقمي" });
+    });
+    var storedUsers = readJson("mvp-users", null);
+    if (storedUsers && storedUsers.length) {
+      storedUsers.forEach(function (row) {
+        if (row.role !== "معلم" && row.roleKey !== "Teacher") return;
+        teachers.forEach(function (teacher) {
+          if (teacher.id === row.id || (teacher.name === row.name && teacher.branch === row.branch)) {
+            if (row.teacherClass) teacher.teacherClass = row.teacherClass;
+            if (row.status) teacher.status = row.status;
+            teacher.attendance = attendanceMode(row.attendance);
+          }
+        });
+      });
+    }
+    var storedPeriods = readJson("mvp-hours-period", null);
+    if (storedPeriods) periods = Object.assign({}, periods, storedPeriods);
+    function toast(text) {
+      var el = document.getElementById("at-toast");
+      el.hidden = false; el.textContent = text;
+      setTimeout(function () { el.hidden = true; }, 2800);
+    }
+    function field(label, value) { return "<dt>" + label + "</dt><dd>" + (value || "—") + "</dd>"; }
+    function pageUrl(id) {
+      var url = "office-attendance-preview.html?role=" + encodeURIComponent(role);
+      if (id) url += "&id=" + encodeURIComponent(id);
+      return url;
+    }
+    function periodLabel(value) {
+      return value === "Hours_4_3" ? "فترة 4 ساعات للمصنف" : "فترة 3 ساعات للمصنف";
+    }
+    function inRange(date, start, end) {
+      return !!(start && end && date >= start && date <= end);
+    }
+    function ramadanOf(branch) { return ramadan[branch] || null; }
+    function inRamadan(branch, date) {
+      var row = ramadanOf(branch);
+      return !!(row && inRange(date, row.start, row.end));
+    }
+    function excludedInfo(branch, date) {
+      var holiday = holidays.filter(function (row) { return row.date === date; })[0];
+      if (holiday) return { kind: "holiday", label: "عطلة رسمية" };
+      var weather = weatherDays.filter(function (row) { return row.branch === branch && row.date === date; })[0];
+      if (weather) return { kind: "weather", label: "طقس طارئ" };
+      var row = ramadanOf(branch);
+      if (row && inRange(date, row.lastStart, row.lastEnd)) return { kind: "ramadan", label: "الأسبوع الأخير من رمضان" };
+      return null;
+    }
+    function requiredHours(teacher, date) {
+      var slot = mvp.slotOn(teacher, date) || teacher.schedule[0];
+      return slot ? Math.round((minutesOf(slot.end) - minutesOf(slot.start)) / 6) / 10 : 0;
+    }
+    function minutesOf(time) {
+      if (!time) return null;
+      var parts = String(time).split(":");
+      return Number(parts[0]) * 60 + Number(parts[1] || 0);
+    }
+    function hoursLabel(hours) {
+      if (hours === null || hours === undefined) return "—";
+      var whole = Math.floor(hours);
+      var mins = Math.round((hours - whole) * 60);
+      if (!mins) return whole + " ساعة";
+      return whole + " ساعة و" + mins + " دقيقة";
+    }
+    function dayRecords(teacherId, date) {
+      return records.filter(function (row) { return row.teacherId === teacherId && row.date === date; });
+    }
+    function achievedHours(teacherId, date) {
+      var total = 0;
+      var complete = true;
+      var list = dayRecords(teacherId, date);
+      if (!list.length) return { hours: 0, complete: false, open: false };
+      list.forEach(function (row) {
+        var start = minutesOf(row.checkIn);
+        var end = minutesOf(row.checkOut);
+        if (start === null || end === null) complete = false;
+        else total += Math.max(0, end - start);
+      });
+      return { hours: total / 60, complete: complete, open: !complete };
+    }
+    function fulfilled(teacher, date) {
+      var got = achievedHours(teacher.id, date);
+      return got.complete && got.hours + 0.2 >= requiredHours(teacher, date);
+    }
+    function weekDates(dateText) {
+      var date = new Date(dateText + "T00:00:00");
+      var day = date.getDay();
+      var diff = (day + 1) % 7;
+      var start = new Date(date);
+      start.setDate(date.getDate() - diff);
+      var list = [];
+      for (var i = 0; i < 7; i += 1) {
+        var next = new Date(start);
+        next.setDate(start.getDate() + i);
+        var month = String(next.getMonth() + 1);
+        var day = String(next.getDate());
+        if (month.length < 2) month = "0" + month;
+        if (day.length < 2) day = "0" + day;
+        list.push(next.getFullYear() + "-" + month + "-" + day);
+      }
+      return list;
+    }
+    function weekSummary(teacher, dateText) {
+      var days = weekDates(dateText);
+      var completed = 0;
+      days.forEach(function (day) {
+        if (!excludedInfo(teacher.branch, day) && fulfilled(teacher, day)) completed += 1;
+      });
+      return { completed: completed, extra: Math.max(0, completed - 5) };
+    }
+    function centerOf(name, branch) {
+      return centers.filter(function (row) { return row.name === name && row.branch === branch; })[0] || null;
+    }
+    function scopedTeachers() {
+      return teachers.filter(function (row) {
+        if (row.status !== "نشط") return false;
+        if (attendanceMode(row.attendance) === "تقليدي") return false;
+        if (role === "office") return row.branch === "طرابلس";
+        return true;
+      });
+    }
+    var previewToday = mvp.today();
+    var defaultMonth = (openId.split("|")[1] || (Number(previewToday.slice(8)) < 8 && !records.some(function (r) { return r.date === previewToday; }) ? mvp.shift(-7) : previewToday)).slice(0, 7);
+    document.getElementById("at-month").value = defaultMonth;
+    function selectedMonth() { return document.getElementById("at-month").value || defaultMonth; }
+    function monthLabel(monthText) {
+      var names = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+      var month = Number(monthText.slice(5, 7));
+      return names[month - 1] + " " + monthText.slice(0, 4);
+    }
+    function monthDates(monthText) {
+      var year = Number(monthText.slice(0, 4));
+      var month = Number(monthText.slice(5, 7));
+      var last = new Date(year, month, 0).getDate();
+      var list = [];
+      for (var day = 1; day <= last; day += 1) {
+        var date = year + "-" + pad2(month) + "-" + pad2(day);
+        if (date > previewToday) break;
+        list.push(date);
+      }
+      return list;
+    }
+    function dayState(teacher, date) {
+      var sessions = dayRecords(teacher.id, date);
+      var got = achievedHours(teacher.id, date);
+      if (!sessions.length) {
+        var slot = mvp.slotOn(teacher, date);
+        if (!slot || date < teacher.since || date < (slot.since || "")) return { key: "off", label: "لا توجد حلقة", hours: 0, open: false, sessions: sessions, excluded: null };
+        if (leaves.some(function (r) { return r.teacherId === teacher.id && date >= r.start && date <= r.end; })) return { key: "excluded", label: "إجازة معتمدة", hours: 0, open: false, sessions: sessions, excluded: { label: "إجازة معتمدة" } };
+        if (date === previewToday) return { key: "empty", label: "لم يسجّل بعد", hours: 0, open: false, sessions: sessions, excluded: null };
+        return { key: "absent", label: "غائب", hours: 0, open: false, sessions: sessions, excluded: null };
+      }
+      if (got.open) return { key: "open", label: "دخول بلا خروج", hours: got.hours, open: true, sessions: sessions, excluded: null };
+      if (fulfilled(teacher, date)) return { key: "fulfilled", label: "حاضر", hours: got.hours, open: false, sessions: sessions, excluded: null };
+      return { key: "short", label: "ساعات قصيرة", hours: got.hours, open: false, sessions: sessions, excluded: null };
+    }
+    function extraDay(teacher, date) { return dayState(teacher, date).key === "absent"; }
+    function monthSummary(teacher, monthText) {
+      var dates = monthDates(monthText);
+      var summary = { fulfilled: 0, short: 0, open: 0, empty: 0, excluded: 0, extra: 0, hours: 0, days: [] };
+      dates.forEach(function (date) {
+        var state = dayState(teacher, date);
+        var extra = extraDay(teacher, date);
+        summary.hours += state.hours;
+        if (state.key === "excluded") summary.excluded += 1;
+        else if (state.key === "fulfilled") summary.fulfilled += 1;
+        else if (state.key === "short") summary.short += 1;
+        else if (state.key === "open") summary.open += 1;
+        else summary.empty += 1;
+        if (extra) summary.extra += 1;
+        summary.days.push({ date: date, state: state, extra: extra, required: requiredHours(teacher, date) });
+      });
+      return summary;
+    }
+    function monthRows() {
+      var monthText = selectedMonth();
+      return scopedTeachers().map(function (teacher) {
+        return {
+          id: teacher.id + "|" + monthText,
+          teacher: teacher,
+          month: monthText,
+          summary: monthSummary(teacher, monthText)
+        };
+      });
+    }
+    function findMonth(id) { return monthRows().filter(function (row) { return row.id === id; })[0]; }
+    function findDay(id) {
+      var parts = String(id || "").split("|");
+      if (parts.length !== 2 || parts[1].length !== 10) return null;
+      var teacher = scopedTeachers().filter(function (row) { return row.id === parts[0]; })[0];
+      if (!teacher) return null;
+      var state = dayState(teacher, parts[1]);
+      var week = weekSummary(teacher, parts[1]);
+      return {
+        id: id,
+        teacher: teacher,
+        date: parts[1],
+        required: requiredHours(teacher, parts[1]),
+        achieved: state.hours,
+        open: state.open,
+        status: state.label,
+        excluded: state.excluded,
+        week: week,
+        sessions: state.sessions,
+        extra: extraDay(teacher, parts[1])
+      };
+    }
+    function persistPeriods() { localStorage.setItem("mvp-hours-period", JSON.stringify(periods)); }
+    function persistCalendar() {
+      localStorage.setItem("mvp-official-holidays", JSON.stringify(holidays));
+      localStorage.setItem("mvp-weather-days", JSON.stringify(weatherDays));
+      localStorage.setItem("mvp-ramadan", JSON.stringify(ramadan));
+    }
+    function syncNotifyCount() {
+      var defaults = role === "admin" ? { n5: true, n6: true, n7: true, n8: false } : { n1: true, n2: true, n3: true, n4: false };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem("mvp-notifications") || "{}"); } catch (e) { map = {}; }
+      var count = 0;
+      Object.keys(defaults).forEach(function (id) {
+        var unread = defaults[id];
+        if (map[id] === 1) unread = false;
+        if (map[id] === 0) unread = true;
+        if (unread) count += 1;
+      });
+      var badge = document.getElementById("at-count");
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      document.getElementById("at-bell").setAttribute("aria-label", count ? "الإشعارات، " + count + " غير مقروءة" : "الإشعارات");
+    }
+    function setRoleUi() {
+      var admin = role === "admin";
+      document.getElementById("at-avatar").textContent = admin ? "أ" : "س";
+      document.getElementById("at-user").textContent = admin ? "أحمد المبروك" : "سارة الفيتوري";
+      document.getElementById("at-role").textContent = admin ? "مدير النظام" : "مدير المكتب";
+      document.getElementById("at-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("at-brand").textContent = admin ? "إدارة النظام" : "موقع المكتب";
+      document.getElementById("at-brand-scope").textContent = admin ? "كل الفروع" : "فرع طرابلس";
+      document.getElementById("at-admin-nav").hidden = !admin;
+      document.getElementById("at-branch-wrap").hidden = !admin;
+      document.getElementById("at-lead").textContent = admin
+        ? "اطّلع على كشف الشهر في كل الفروع. تحديد فترة الساعات مسؤولية مكتب الفرع."
+        : "اختر الشهر، ثم افتح شهر المعلم لمراجعة كل يوم والساعات المحققة.";
+      document.querySelector('input[name="at-role"][value="' + role + '"]').checked = true;
+      syncNotifyCount();
+    }
+    function renderPeriod() {}
+    function renderCalendar() {}
+    function filtered() {
+      var q = document.getElementById("at-search").value.trim();
+      var branch = document.getElementById("at-branch").value;
+      var teacherClass = document.getElementById("at-class").value;
+      var status = document.getElementById("at-status").value;
+      return monthRows().filter(function (row) {
+        if (role === "admin" && branch !== "all" && row.teacher.branch !== branch) return false;
+        if (teacherClass !== "all" && row.teacher.teacherClass !== teacherClass) return false;
+        if (status === "short" && !row.summary.short) return false;
+        if (status === "open" && !row.summary.open) return false;
+        if (status === "extra" && !row.summary.extra) return false;
+        if (cardFilter === "short" && !row.summary.short) return false;
+        if (cardFilter === "open" && !row.summary.open) return false;
+        if (cardFilter === "extra" && !row.summary.extra) return false;
+        if (q && (row.teacher.name + " " + row.teacher.center + " " + row.teacher.circle + " " + row.teacher.code).indexOf(q) === -1) return false;
+        return true;
+      });
+    }
+    function renderCards() {
+      var rows = monthRows();
+      var shortCount = rows.filter(function (row) { return row.summary.short > 0; }).length;
+      var openCount = rows.filter(function (row) { return row.summary.open > 0; }).length;
+      var extraCount = rows.filter(function (row) { return row.summary.extra > 0; }).length;
+      var monthNote = "كشف " + monthLabel(selectedMonth()) + ".";
+      document.getElementById("at-census").innerHTML = '<div class="od-census-head"><h2>' + (role === "admin" ? "أعداد كل الفروع" : "أعداد فرع طرابلس") + '</h2><span>' + monthNote + ' الغياب يُحسب في أيام جدول الحلقة التي لم يُسجَّل فيها حضور.</span></div><div class="od-census-grid">'
+        + '<button type="button" class="od-stat' + (cardFilter === "all" ? " is-active" : "") + '" data-card="all"><span>معلمو الشهر</span><strong>' + rows.length + '</strong><em>عرض كل المعلمين</em></button>'
+        + '<button type="button" class="od-stat' + (cardFilter === "short" ? " is-active" : "") + '" data-card="short"><span>ساعات قصيرة</span><strong>' + shortCount + '</strong><em>عرض من لديه يوم بساعات قصيرة</em></button>'
+        + '<button type="button" class="od-stat' + (cardFilter === "open" ? " is-active" : "") + '" data-card="open"><span>دخول بلا خروج</span><strong>' + openCount + '</strong><em>عرض من لديه دخول بلا خروج</em></button>'
+        + '<button type="button" class="od-stat' + (cardFilter === "extra" ? " is-active" : "") + '" data-card="extra"><span>غياب</span><strong>' + extraCount + '</strong><em>عرض من لديه أيام غياب</em></button>'
+        + "</div>";
+    }
+    function renderList() {
+      renderCards();
+      var rows = filtered();
+      var box = document.getElementById("at-table");
+      if (!rows.length) {
+        box.innerHTML = '<div class="od-empty">لا يوجد حضور مطابق للفلاتر الحالية.</div>';
+        return;
+      }
+      var head = role === "admin"
+        ? "<th>المعلم</th><th>الفرع</th><th>التصنيف</th><th>أيام أوفى الساعات</th><th>ساعات قصيرة</th><th>دخول بلا خروج</th><th>أيام زائدة</th><th>مجموع الساعات</th><th>الإجراء</th>"
+        : "<th>المعلم</th><th>التصنيف</th><th>اليوم</th><th>أيام الحضور</th><th>ساعات قصيرة</th><th>دخول بلا خروج</th><th>أيام الغياب</th><th>مجموع الساعات</th><th>الإجراء</th>";
+      var body = rows.map(function (row) {
+        var cells = "<td>" + row.teacher.name + "</td>";
+        if (role === "admin") cells += "<td>" + row.teacher.branch + "</td>";
+        var now = dayState(row.teacher, previewToday);
+        cells += "<td>" + row.teacher.teacherClass + "</td><td>" + (now.key === "open" ? "حاضر منذ " + now.sessions[0].checkIn : now.label) + "</td><td>" + row.summary.fulfilled + "</td><td>" + row.summary.short + "</td><td>" + row.summary.open + "</td><td>" + row.summary.extra + "</td><td>" + hoursLabel(row.summary.hours) + "</td>";
+        cells += '<td><button type="button" class="od-btn" data-open="' + row.id + '">فتح الشهر</button></td>';
+        return "<tr>" + cells + "</tr>";
+      }).join("");
+      box.innerHTML = "<h2>كشف " + monthLabel(selectedMonth()) + "</h2><p class=\"od-note\">الساعات المطلوبة تُحسب من جدول الحلقة. افتح شهر المعلم لمراجعة كل يوم.</p><table><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    }
+    function sessionTable(list, teacher) {
+      if (!list.length) return "<p class=\"od-note\">لا يوجد تسجيل دخول في هذا اليوم.</p>";
+      var center = centerOf(teacher.center, teacher.branch);
+      var body = list.map(function (row) {
+        return "<tr><td>" + row.circle + "</td><td>" + (row.checkIn || "—") + "</td><td>" + (row.checkOut || "—") + "</td><td>" + (row.lat || "—") + "</td><td>" + (row.lng || "—") + "</td><td>" + (row.within || "—") + "</td><td>" + (row.manual || "لا") + "</td><td>" + row.status + "</td><td>" + row.code + "</td><td>" + (row.scheduleCode || "—") + "</td></tr>";
+      }).join("");
+      return "<p class=\"od-note\">نطاق الحضور الرقمي: " + (center ? center.radius + " متر" : "—") + ". الموقع المسجّل يظهر لكل دخول.</p><table><thead><tr><th>الحلقة</th><th>الدخول</th><th>الخروج</th><th>خط العرض</th><th>خط الطول</th><th>داخل النطاق</th><th>إدخال يدوي</th><th>الحالة</th><th>رمز الحضور</th><th>رمز الجدول</th></tr></thead><tbody>" + body + "</tbody></table>";
+    }
+    function renderDetail() {
+      var box = document.getElementById("at-detail");
+      if (!openId) { box.hidden = true; return; }
+      var monthRow = findMonth(openId);
+      if (monthRow) {
+        box.hidden = false;
+        var facts = field("المعلم", monthRow.teacher.name) + field("رمز المعلم", monthRow.teacher.code) + field("الفرع", monthRow.teacher.branch)
+          + field("المركز", monthRow.teacher.center) + field("الحلقة", monthRow.teacher.circle) + field("التصنيف", monthRow.teacher.teacherClass)
+          + field("الشهر", monthLabel(monthRow.month))
+          + field("أيام الحضور", String(monthRow.summary.fulfilled)) + field("أيام بساعات قصيرة", String(monthRow.summary.short))
+          + field("أيام دخول بلا خروج", String(monthRow.summary.open)) + field("أيام الغياب", String(monthRow.summary.extra))
+          + field("أيام الإجازة", String(monthRow.summary.excluded))
+          + field("مجموع الساعات المحققة", hoursLabel(monthRow.summary.hours));
+        var body = monthRow.summary.days.filter(function (d) { return d.state.key !== "off"; }).reverse().map(function (day) {
+          var first = day.state.sessions[0];
+          var last = day.state.sessions.length ? day.state.sessions[day.state.sessions.length - 1] : null;
+          return "<tr><td>" + day.date + "</td><td>" + (first ? first.checkIn : "—") + "</td><td>" + (last && last.checkOut ? last.checkOut : "—") + "</td><td>" + day.required + "</td><td>" + hoursLabel(day.state.hours) + "</td><td>" + day.state.label + "</td><td><button type=\"button\" class=\"od-btn\" data-open=\"" + monthRow.teacher.id + "|" + day.date + "\">فتح اليوم</button></td></tr>";
+        }).join("");
+        box.innerHTML = "<h2>" + monthRow.teacher.name + " — " + monthLabel(monthRow.month) + "</h2><p class=\"od-note\">تظهر هنا أيام جدول الحلقة وأيام الحضور المسجّلة. اليوم بلا خروج لا يُحسب يوماً مكتملاً.</p><dl>" + facts + "</dl><h2>أيام الشهر</h2><table><thead><tr><th>التاريخ</th><th>الدخول</th><th>الخروج</th><th>المطلوب</th><th>المحقق</th><th>حالة اليوم</th><th>الإجراء</th></tr></thead><tbody>" + body + "</tbody></table>"
+          + '<div class="od-actions"><button type="button" class="od-btn" data-teacher="' + monthRow.teacher.id + '">فتح ملف المعلم</button><button type="button" class="od-btn" data-close-detail>إغلاق الشهر</button></div>';
+        box.scrollIntoView({ block: "start" });
+        return;
+      }
+      var row = findDay(openId);
+      if (!row) { box.hidden = true; return; }
+      box.hidden = false;
+      var dayFacts = field("المعلم", row.teacher.name) + field("رمز المعلم", row.teacher.code) + field("الفرع", row.teacher.branch)
+        + field("المركز", row.teacher.center) + field("الحلقة", row.teacher.circle) + field("التصنيف", row.teacher.teacherClass)
+        + field("التاريخ", row.date) + field("اليوم", mvp.dayName(row.date))
+        + field("الساعات المطلوبة", String(row.required)) + field("الساعات المحققة", hoursLabel(row.achieved))
+        + field("حالة اليوم", row.status);
+      var note = row.open ? "يوجد دخول بلا خروج، لذلك لا تكتمل ساعات هذا اليوم حتى يُغلق السجل." : "الساعات المحققة محسوبة من وقت الدخول إلى وقت الخروج.";
+      box.innerHTML = "<h2>" + row.teacher.name + " — " + row.date + "</h2><p class=\"od-note\">" + note + "</p><dl>" + dayFacts + "</dl><h2>سجل الدخول والخروج</h2>" + sessionTable(row.sessions, row.teacher)
+        + '<div class="od-actions"><button type="button" class="od-btn od-back-icon" data-open="' + row.teacher.id + "|" + row.date.slice(0, 7) + '" aria-label="العودة إلى الشهر"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button><button type="button" class="od-btn" data-teacher="' + row.teacher.id + '">فتح ملف المعلم</button><button type="button" class="od-btn" data-close-detail>إغلاق اليوم</button></div>';
+      box.scrollIntoView({ block: "start" });
+    }
+    function render() {
+      setRoleUi();
+      renderPeriod();
+      renderCalendar();
+      renderList();
+      renderDetail();
+    }
+
+    document.querySelectorAll('input[name="at-role"]').forEach(function (input) {
+      input.addEventListener("change", function () {
+        role = input.value === "admin" ? "admin" : "office";
+        openId = "";
+        cardFilter = "all";
+        history.replaceState(null, "", pageUrl(""));
+        render();
+      });
+    });
+    document.getElementById("at-bell").onclick = function () { odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role)); };
+    ["at-search", "at-month", "at-branch", "at-class", "at-status"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function () { openId = ""; renderList(); renderDetail(); });
+      document.getElementById(id).addEventListener("change", function () { openId = ""; renderList(); renderDetail(); });
+    });
+    document.getElementById("at-clear").onclick = function () {
+      document.getElementById("at-search").value = "";
+      document.getElementById("at-month").value = defaultMonth;
+      document.getElementById("at-branch").value = "all";
+      document.getElementById("at-class").value = "all";
+      document.getElementById("at-status").value = "all";
+      cardFilter = "all";
+      openId = "";
+      renderList();
+      renderDetail();
+    };
+    document.getElementById("at-print").onclick = function () { window.print(); };
+    document.getElementById("office-attendance").addEventListener("click", function (event) {
+      var card = event.target.closest("[data-card]");
+      if (card) {
+        cardFilter = card.getAttribute("data-card");
+        renderList();
+        return;
+      }
+      if (event.target.id === "at-save-period" && role === "office") {
+        var next = document.getElementById("at-period-select").value;
+        if (next === (periods["طرابلس"] || "Hours_3_2")) {
+          toast("الفترة الحالية محفوظة كما هي.");
+          return;
+        }
+        pendingPeriod = next;
+        var confirm = document.getElementById("at-period-confirm");
+        confirm.hidden = false;
+        confirm.innerHTML = "<strong>تأكيد تغيير فترة الساعات</strong><p>بعد الحفظ تتغير الساعات المطلوبة لمعلمي فرع طرابلس، ويصل إشعار لهم في تطبيقاتهم.</p><div class=\"od-actions\"><button type=\"button\" class=\"od-btn od-btn-primary\" id=\"at-period-yes\">تأكيد</button><button type=\"button\" class=\"od-btn\" id=\"at-period-no\">إلغاء</button></div>";
+        return;
+      }
+      if (event.target.id === "at-period-no") {
+        pendingPeriod = "";
+        document.getElementById("at-period-confirm").hidden = true;
+        return;
+      }
+      if (event.target.id === "at-period-yes" && pendingPeriod) {
+        periods["طرابلس"] = pendingPeriod;
+        persistPeriods();
+        pendingPeriod = "";
+        toast("تم تغيير فترة الساعات. سيصل إشعار للمعلمين في التطبيق.");
+        render();
+        return;
+      }
+      if (event.target.id === "at-add-holiday" && role === "admin") {
+        var holidayDate = document.getElementById("at-holiday-date").value;
+        var holidayName = document.getElementById("at-holiday-name").value.trim();
+        if (!holidayDate || !holidayName) {
+          toast("أدخل تاريخ العطلة واسمها.");
+          return;
+        }
+        if (holidays.filter(function (row) { return row.date === holidayDate; }).length) {
+          toast("هذه العطلة محفوظة مسبقاً.");
+          return;
+        }
+        holidays.push({ id: "hld-" + Date.now(), date: holidayDate, name: holidayName });
+        persistCalendar();
+        toast("أُضيفت العطلة الرسمية لكل الفروع.");
+        render();
+        return;
+      }
+      var delHoliday = event.target.closest("[data-del-holiday]");
+      if (delHoliday && role === "admin") {
+        var holidayId = delHoliday.getAttribute("data-del-holiday");
+        holidays = holidays.filter(function (row) { return row.id !== holidayId; });
+        persistCalendar();
+        toast("حُذفت العطلة الرسمية.");
+        render();
+        return;
+      }
+      if (event.target.id === "at-add-weather" && role === "office") {
+        var weatherDate = document.getElementById("at-weather-date").value;
+        var weatherReason = document.getElementById("at-weather-reason").value.trim();
+        if (!weatherDate || !weatherReason) {
+          toast("أدخل تاريخ يوم الطقس وسببه.");
+          return;
+        }
+        if (weatherDays.filter(function (row) { return row.branch === "طرابلس" && row.date === weatherDate; }).length) {
+          toast("يوم الطقس محفوظ مسبقاً لهذا الفرع.");
+          return;
+        }
+        weatherDays.push({ id: "wth-" + Date.now(), branch: "طرابلس", date: weatherDate, reason: weatherReason });
+        persistCalendar();
+        toast("أُضيف يوم الطقس لفرع طرابلس.");
+        render();
+        return;
+      }
+      var delWeather = event.target.closest("[data-del-weather]");
+      if (delWeather && role === "office") {
+        var weatherId = delWeather.getAttribute("data-del-weather");
+        weatherDays = weatherDays.filter(function (row) { return row.id !== weatherId; });
+        persistCalendar();
+        toast("حُذف يوم الطقس.");
+        render();
+        return;
+      }
+      if (event.target.id === "at-save-ramadan" && role === "office") {
+        var start = document.getElementById("at-ramadan-start").value;
+        var end = document.getElementById("at-ramadan-end").value;
+        var lastStart = document.getElementById("at-ramadan-last-start").value;
+        var lastEnd = document.getElementById("at-ramadan-last-end").value;
+        if (!start || !end || !lastStart || !lastEnd || start > end || lastStart > lastEnd || lastStart < start || lastEnd > end) {
+          toast("راجع تواريخ رمضان. الأسبوع الأخير يجب أن يقع داخل رمضان.");
+          return;
+        }
+        ramadan["طرابلس"] = { start: start, end: end, lastStart: lastStart, lastEnd: lastEnd };
+        persistCalendar();
+        toast("حُفظت تواريخ رمضان لفرع طرابلس.");
+        render();
+        return;
+      }
+      var openBtn = event.target.closest("[data-open]");
+      if (openBtn) {
+        openId = openBtn.getAttribute("data-open");
+        history.replaceState(null, "", pageUrl(openId));
+        renderDetail();
+        return;
+      }
+      if (event.target.closest("[data-close-detail]")) {
+        openId = "";
+        history.replaceState(null, "", pageUrl(""));
+        document.getElementById("at-detail").hidden = true;
+        return;
+      }
+      var teacherBtn = event.target.closest("[data-teacher]");
+      if (teacherBtn) {
+        odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role) + "&id=" + encodeURIComponent(teacherBtn.getAttribute("data-teacher")));
+        return;
+      }
+      var nav = event.target.closest("[data-nav]");
+      if (!nav) return;
+      var targetNav = nav.getAttribute("data-nav");
+      if (targetNav === "dashboard") odPreviewGo("office-dashboard-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "notifications") odPreviewGo("office-notifications-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "centers") odPreviewGo("office-centers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "circles") odPreviewGo("office-circles-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "khatm") odPreviewGo("office-khatm-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "users") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "teachers") odPreviewGo("office-users-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "supervisors") odPreviewGo("office-supervisors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "inspectors") odPreviewGo("office-inspectors-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "assignments") odPreviewGo("office-assignments-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "requests") odPreviewGo("office-requests-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "transfers") odPreviewGo("office-transfers-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "visits") odPreviewGo("office-visits-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "criteria") odPreviewGo("office-criteria-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "evaluations") odPreviewGo("office-evaluations-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "courses") odPreviewGo("office-courses-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "competitions") odPreviewGo("office-competitions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "schedules") odPreviewGo("office-schedules-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "exceptions") odPreviewGo("office-exceptions-preview.html?role=" + encodeURIComponent(role));
+      else if (targetNav === "attendance") odPreviewGo(pageUrl(""));
+      else toast("هذه الصفحة ستُراجع لاحقاً.");
+    });
+
+    render();
+  })();
+</script>
+<script src="../js/preview-session.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>

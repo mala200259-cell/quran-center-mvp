@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>حسابي · الميدان</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="requests.css">
+  <link rel="stylesheet" href="circle.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="supervisor.css">
+</head>
+<body>
+  <div class="stage">
+    <p class="stage-note">معاينة حساب المشرف</p>
+    <div class="phone">
+      <div class="status-bar" aria-hidden="true">
+        <span id="clock">08:40</span>
+        <span>تطبيق الميدان</span>
+      </div>
+      <header class="head head-compact">
+        <img class="head-mark" src="../assets/office-mark-transparent.png" alt="" aria-hidden="true">
+        <div class="head-top">
+          <img class="logo" src="../assets/office-logo-transparent.png" alt="إدارة شؤون القرآن الكريم والسنة النبوية">
+        </div>
+        <div class="hello">
+          <div>
+            <p id="hello-name">أحمد سالم</p>
+            <h1>حسابي</h1>
+          </div>
+          <span class="role-chip" id="role-chip">مشرف</span>
+        </div>
+      </header>
+      <main class="main">
+        <section class="card">
+          <div class="card-kicker">
+            <h2>بياناتي</h2>
+            <button type="button" class="profile-edit" id="profile-edit">تعديل</button>
+          </div>
+          <div class="detail-list" id="profile-list"></div>
+          <form id="profile-form" hidden novalidate>
+            <p class="form-lead">يمكن تعديل الهاتف والبريد فقط. باقي البيانات يعتمدها المكتب.</p>
+            <label class="field"><span>الهاتف</span><input id="edit-phone" inputmode="tel" maxlength="15"></label>
+            <label class="field"><span>البريد</span><input id="edit-email" type="email" maxlength="80"></label>
+            <p class="action-error" id="profile-error" hidden></p>
+            <button type="submit" class="action-btn">حفظ الهاتف والبريد</button>
+            <button type="button" class="ghost-btn" id="profile-cancel">إلغاء</button>
+          </form>
+        </section>
+        <button type="button" class="password-toggle" id="password-toggle">تغيير كلمة السر</button>
+        <section class="card" id="password-card" hidden>
+          <form id="password-form" novalidate>
+            <p class="form-lead">أدخل كلمة السر الحالية ثم الجديدة.</p>
+            <label class="field"><span>كلمة السر الحالية</span><input id="pass-current" type="password" autocomplete="current-password"></label>
+            <label class="field"><span>كلمة السر الجديدة</span><input id="pass-new" type="password" autocomplete="new-password" maxlength="40"></label>
+            <label class="field"><span>تأكيد كلمة السر الجديدة</span><input id="pass-confirm" type="password" autocomplete="new-password" maxlength="40"></label>
+            <p class="action-error" id="password-error" hidden></p>
+            <button type="submit" class="action-btn">حفظ كلمة السر</button>
+            <button type="button" class="ghost-btn" id="password-cancel">إلغاء</button>
+          </form>
+        </section>
+        <button type="button" class="ghost-btn logout-btn" id="logout-btn">تسجيل الخروج</button>
+      </main>
+      <nav class="tabbar" aria-label="صفحات الميدان">
+        <button type="button" class="tab" data-tab="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.8 12 4.8l7.5 6V19a1.2 1.2 0 0 1-1.2 1.2h-4.1v-5.1H9.8v5.1H5.7A1.2 1.2 0 0 1 4.5 19v-8.2Z"/></svg>
+          <span>الرئيسية</span>
+        </button>
+        <button type="button" class="tab" data-tab="centers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.2-5.1 6.2-10A6.2 6.2 0 0 0 5.8 11c0 4.9 6.2 10 6.2 10Z"/><circle cx="12" cy="11" r="2.1"/></svg>
+          <span>المراكز</span>
+        </button>
+        <button type="button" class="tab" data-tab="visits">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2h8.2A1.6 1.6 0 0 1 17.8 6.8v12.4H8A1.6 1.6 0 0 1 6.4 17.6V6.8A1.6 1.6 0 0 1 8 5.2Z"/><path d="M9.4 9.2h5.4M9.4 12.2h5.4M9.4 15.2h3.4"/></svg>
+          <span>الزيارات</span>
+        </button>
+        <button type="button" class="tab is-active" data-tab="account" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.4" r="3.1"/><path d="M5.8 18.6c.8-3 3.1-4.6 6.2-4.6s5.4 1.6 6.2 4.6"/></svg>
+          <span>حسابي</span>
+        </button>
+      </nav>
+      <div class="toast" id="toast" hidden role="status"></div>
+      <div class="sheet" id="sheet" hidden>
+        <div class="sheet-card" role="dialog" aria-labelledby="sheet-title">
+          <h2 id="sheet-title">إشعار</h2>
+          <p id="sheet-body"></p>
+          <button type="button" class="action-btn" id="sheet-close">حسناً</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/mvp-data.js"></script>
+  <script src="session.js"></script>
+  <script src="supervisor-data.js"></script>
+  <script src="supervisor-account.js"></script>
+  <script src="password.js"></script>
+<script src="../js/demo-switch.js"></script>
+</body>
+</html>
